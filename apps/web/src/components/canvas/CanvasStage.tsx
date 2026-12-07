@@ -2,12 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import {
   selectActiveStroke,
   selectStrokes,
   useStrokeStore
 } from "@/lib/stroke/store";
 import type { StrokePath, StrokePoint } from "@/lib/stroke/types";
+import { drawActiveSegment, drawStroke } from "@/lib/stroke/renderer";
+import { StrokeLimitHud } from "./StrokeLimitHud";
 import { loadLocalSession, saveLocalSession } from "@/lib/stroke/persistence";
 
 const CANVAS_BG = "#fbf8f3";
@@ -23,6 +26,7 @@ export function CanvasStage() {
   const hydrate = useStrokeStore((state) => state.hydrate);
   const color = useStrokeStore((state) => state.color);
   const width = useStrokeStore((state) => state.width);
+  const tool = useStrokeStore((state) => state.tool);
   const [isLoaded, setIsLoaded] = useState(false);
 
   const resizeCanvas = useCallback(() => {
@@ -68,6 +72,8 @@ export function CanvasStage() {
     (event: React.PointerEvent<HTMLCanvasElement>) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
       const rect = canvas.getBoundingClientRect();
       const point: StrokePoint = {
         x: event.clientX - rect.left,
@@ -79,18 +85,25 @@ export function CanvasStage() {
       if (event.type === "pointerdown") {
         canvas.setPointerCapture(event.pointerId);
         startStroke(point);
-        drawPoint(canvas, point, color, width);
+        drawActiveSegment(ctx, [point], { color, width, tool });
       }
       if (event.type === "pointermove" && event.buttons === 1) {
         appendPoint(point);
-        drawSegment(canvas, point, color, width);
+        const stroke = useStrokeStore.getState().activeStroke;
+        if (stroke) {
+          drawActiveSegment(ctx, stroke.points, {
+            color: stroke.color,
+            width: stroke.width,
+            tool: stroke.tool
+          });
+        }
       }
       if (event.type === "pointerup" || event.type === "pointercancel") {
         canvas.releasePointerCapture(event.pointerId);
         endStroke();
       }
     },
-    [appendPoint, color, endStroke, startStroke, width]
+    [appendPoint, color, endStroke, startStroke, tool, width]
   );
 
   return (
@@ -112,28 +125,37 @@ export function CanvasStage() {
         onPointerCancel={handlePointer}
         sx={{ width: "100%", height: "100%", display: "block", touchAction: "none" }}
       />
-      {activeStroke && (
-        <Box
-          sx={{
-            position: "absolute",
-            top: 14,
-            left: 16,
-            fontSize: "0.72rem",
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            px: 1,
-            py: 0.4,
-            borderRadius: 999,
-            border: "1px solid",
-            borderColor: "divider",
-            bgcolor: "rgba(251,248,243,0.86)",
-            backdropFilter: "blur(10px)",
-            pointerEvents: "none"
-          }}
-        >
-          Registrazione…
-        </Box>
-      )}
+      <Stack
+        direction="column"
+        spacing={1}
+        sx={{
+          position: "absolute",
+          top: 14,
+          left: 16,
+          alignItems: "flex-start",
+          pointerEvents: "none"
+        }}
+      >
+        <StrokeLimitHud />
+        {activeStroke && (
+          <Box
+            sx={{
+              fontSize: "0.72rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              px: 1,
+              py: 0.4,
+              borderRadius: 999,
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: "rgba(251,248,243,0.86)",
+              backdropFilter: "blur(10px)"
+            }}
+          >
+            Registrazione…
+          </Box>
+        )}
+      </Stack>
     </Box>
   );
 }
@@ -144,54 +166,10 @@ function redrawCanvas(ctx: CanvasRenderingContext2D, strokes: StrokePath[]) {
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.restore();
   strokes.forEach((stroke) => {
-    ctx.strokeStyle = stroke.color;
-    ctx.lineWidth = stroke.width;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    stroke.points.forEach((point, index) => {
-      if (index === 0) {
-        ctx.moveTo(point.x, point.y);
-      } else {
-        ctx.lineTo(point.x, point.y);
-      }
+    drawStroke(ctx, stroke.points, {
+      color: stroke.color,
+      width: stroke.width,
+      tool: stroke.tool
     });
-    ctx.stroke();
   });
-}
-
-function drawPoint(
-  canvas: HTMLCanvasElement,
-  point: StrokePoint,
-  color: string,
-  width: number
-) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(point.x, point.y, width / 2, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawSegment(
-  canvas: HTMLCanvasElement,
-  point: StrokePoint,
-  color: string,
-  width: number
-) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  const stroke = useStrokeStore.getState().activeStroke;
-  if (!stroke) return;
-  const prev = stroke.points[stroke.points.length - 2];
-  if (!prev) return;
-  ctx.beginPath();
-  ctx.moveTo(prev.x, prev.y);
-  ctx.lineTo(point.x, point.y);
-  ctx.stroke();
 }

@@ -23,6 +23,8 @@ export interface StrokeStoreState {
   activeStroke?: StrokePath;
   sessionStartedAt?: number;
   totalDurationMs: number;
+  /** Punti totali della sessione (tratti salvati + tratto in corso). */
+  totalPoints: number;
   tool: ToolType;
   color: string;
   width: number;

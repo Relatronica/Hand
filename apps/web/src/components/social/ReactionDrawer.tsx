@@ -10,6 +10,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import { useStrokeStore, selectStrokes } from "@/lib/stroke/store";
+import { drawStroke } from "@/lib/stroke/renderer";
 import type { StrokePath, StrokePoint } from "@/lib/stroke/types";
 
 const CANVAS_BG = "#fbf8f3";
@@ -222,18 +223,10 @@ function redrawCanvas(ctx: CanvasRenderingContext2D, strokes: StrokePath[]) {
   ctx.restore();
 
   strokes.forEach((stroke) => {
-    ctx.strokeStyle = stroke.color;
-    ctx.lineWidth = stroke.width;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    stroke.points.forEach((point, index) => {
-      if (index === 0) {
-        ctx.moveTo(point.x, point.y);
-      } else {
-        ctx.lineTo(point.x, point.y);
-      }
+    drawStroke(ctx, stroke.points, {
+      color: stroke.color,
+      width: stroke.width,
+      tool: stroke.tool
     });
-    ctx.stroke();
   });
 }

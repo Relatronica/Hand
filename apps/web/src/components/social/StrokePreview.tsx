@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import Box from "@mui/material/Box";
+import { drawStroke, type RenderPoint } from "@/lib/stroke/renderer";
 import type { StrokePayload } from "@/lib/stroke/types";
 
 interface StrokePreviewProps {
@@ -55,24 +56,18 @@ export function StrokePreview({ strokes, width = 120, height = 80, onClick }: St
       const offsetX = (renderWidth - (maxX - minX) * scale) / 2 - minX * scale;
       const offsetY = (height - (maxY - minY) * scale) / 2 - minY * scale;
 
+      // Disegna in coordinate originali e lascia che la trasformazione del canvas applichi scala/offset
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
       strokes.forEach((stroke) => {
-        ctx.strokeStyle = stroke.color;
-        ctx.lineWidth = stroke.width * scale;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-
-        stroke.points.forEach(([x, y], index) => {
-          const px = x * scale + offsetX;
-          const py = y * scale + offsetY;
-          if (index === 0) {
-            ctx.moveTo(px, py);
-          } else {
-            ctx.lineTo(px, py);
-          }
+        drawStroke(ctx, toRenderPoints(stroke), {
+          color: stroke.color,
+          width: stroke.width,
+          tool: stroke.tool
         });
-        ctx.stroke();
       });
+      ctx.restore();
     },
     [strokes, height]
   );
@@ -122,4 +117,8 @@ export function StrokePreview({ strokes, width = 120, height = 80, onClick }: St
       {canvas}
     </Box>
   );
+}
+
+function toRenderPoints(stroke: StrokePayload): RenderPoint[] {
+  return stroke.points.map(([x, y, pressure, t]) => ({ x, y, pressure, t }));
 }

@@ -8,6 +8,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
+import { drawStroke, type RenderPoint } from "@/lib/stroke/renderer";
 import type { StrokePayload } from "@/lib/stroke/types";
 
 const CANVAS_BG = "#fbf8f3";
@@ -157,45 +158,26 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
       // Redraw all strokes up to current, then current stroke up to current point
       resetCanvas();
 
+      // Disegna in coordinate originali e lascia che la trasformazione del canvas applichi scala/offset
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
       // Draw completed strokes
       for (let i = 0; i < strokeIndex; i++) {
         const s = strokes[i];
         if (!s) continue;
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = s.width * scale;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        s.points.forEach(([x, y], idx) => {
-          const px = x * scale + offsetX;
-          const py = y * scale + offsetY;
-          if (idx === 0) {
-            ctx.moveTo(px, py);
-          } else {
-            ctx.lineTo(px, py);
-          }
-        });
-        ctx.stroke();
+        drawStroke(ctx, toRenderPoints(s), { color: s.color, width: s.width, tool: s.tool });
       }
 
       // Draw current stroke up to current point
-      ctx.strokeStyle = stroke.color;
-      ctx.lineWidth = stroke.width * scale;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-
-      const pointsToDraw = stroke.points.slice(0, targetPointIndex + 1);
-      pointsToDraw.forEach(([x, y], index) => {
-        const px = x * scale + offsetX;
-        const py = y * scale + offsetY;
-        if (index === 0) {
-          ctx.moveTo(px, py);
-        } else {
-          ctx.lineTo(px, py);
-        }
+      drawStroke(ctx, toRenderPoints(stroke).slice(0, targetPointIndex + 1), {
+        color: stroke.color,
+        width: stroke.width,
+        tool: stroke.tool
       });
-      ctx.stroke();
+
+      ctx.restore();
 
       if (accumulatedTime < totalDuration && strokeIndex < strokes.length) {
         animationFrame = requestAnimationFrame(draw);
@@ -328,4 +310,8 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
       </Paper>
     </Box>
   );
+}
+
+function toRenderPoints(stroke: StrokePayload): RenderPoint[] {
+  return stroke.points.map(([x, y, pressure, t]) => ({ x, y, pressure, t }));
 }
