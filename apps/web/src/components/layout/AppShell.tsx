@@ -39,14 +39,15 @@ export function AppShell({ header, room }: AppShellProps) {
   };
 
   return (
-    <Box sx={{ maxWidth: 1360, mx: "auto", px: { xs: 2, md: 3 }, py: 2, pb: 6 }}>
+    <Box sx={{ width: "100%", px: { xs: 2, md: 3 }, py: 2, pb: 6 }}>
       {header}
 
       <Box
         sx={{
           display: "grid",
           gap: { xs: 3, md: 3.5 },
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "200px minmax(0, 1fr) 300px" },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "200px minmax(0, 756px) 300px" },
+          justifyContent: { md: "space-between" },
           alignItems: "start",
           mt: header ? 1.5 : 0
         }}
