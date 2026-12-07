@@ -128,14 +128,12 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
         return;
       }
 
-      // Calculate how many points to draw based on elapsed time for this stroke
+      // Tempo trascorso dall'inizio dello stroke corrente
       const strokeStartTime = accumulatedTime;
       const strokeElapsed = Math.max(0, elapsed - strokeStartTime);
-      const pointsPerMs = stroke.points.length / Math.max(stroke.durationMs, 1);
-      const targetPointIndex = Math.min(Math.floor(strokeElapsed * pointsPerMs), stroke.points.length - 1);
 
-      if (targetPointIndex >= stroke.points.length) {
-        // Move to next stroke
+      // Stroke corrente completato: passa al successivo
+      if (strokeElapsed >= stroke.durationMs) {
         accumulatedTime += stroke.durationMs;
         strokeIndex += 1;
         setCurrentIndex(strokeIndex);
@@ -148,6 +146,13 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
         }
         return;
       }
+
+      // Quanti punti dello stroke corrente disegnare in base al tempo
+      const pointsPerMs = stroke.points.length / Math.max(stroke.durationMs, 1);
+      const targetPointIndex = Math.min(
+        Math.floor(strokeElapsed * pointsPerMs),
+        stroke.points.length - 1
+      );
 
       // Redraw all strokes up to current, then current stroke up to current point
       resetCanvas();
