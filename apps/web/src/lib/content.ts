@@ -1,7 +1,7 @@
 export const heroMantra = [
-  "Disegna con il respiro.",
-  "Ogni tratto è una prova.",
-  "Le mani sono il nostro filtro."
+  "La linea è la prova.",
+  "Il valore è nel gesto, non nel risultato.",
+  "Disegnare tra umani, con regole verificabili."
 ];
 
 export const ritualSteps = [

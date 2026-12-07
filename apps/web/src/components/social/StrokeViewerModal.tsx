@@ -1,9 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import CloseIcon from "@mui/icons-material/Close";
 import type { StrokePayload } from "@/lib/stroke/types";
 
-const CANVAS_BG = "#050505";
+const CANVAS_BG = "#fbf8f3";
 
 interface StrokeViewerModalProps {
   strokes: StrokePayload[];
@@ -97,10 +104,9 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
     const offsetY = (canvasHeight - contentHeight * scale) / 2 - bounds.minY * scale;
 
     let animationFrame: number;
-    let startTime = performance.now();
+    const startTime = performance.now();
     let accumulatedTime = 0;
     let strokeIndex = 0;
-    let pointIndex = 0;
     resetCanvas();
 
     const draw = () => {
@@ -132,9 +138,8 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
         // Move to next stroke
         accumulatedTime += stroke.durationMs;
         strokeIndex += 1;
-        pointIndex = 0;
         setCurrentIndex(strokeIndex);
-        
+
         if (strokeIndex < strokes.length) {
           animationFrame = requestAnimationFrame(draw);
         } else {
@@ -146,7 +151,7 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
 
       // Redraw all strokes up to current, then current stroke up to current point
       resetCanvas();
-      
+
       // Draw completed strokes
       for (let i = 0; i < strokeIndex; i++) {
         const s = strokes[i];
@@ -174,7 +179,7 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
-      
+
       const pointsToDraw = stroke.points.slice(0, targetPointIndex + 1);
       pointsToDraw.forEach(([x, y], index) => {
         const px = x * scale + offsetX;
@@ -213,129 +218,109 @@ export function StrokeViewerModal({ strokes, onClose }: StrokeViewerModalProps) 
   if (!strokes.length) return null;
 
   return (
-    <div
-      style={{
+    <Box
+      onClick={handleClose}
+      sx={{
         position: "fixed",
         inset: 0,
-        background: "rgba(0,0,0,0.9)",
-        backdropFilter: "blur(12px)",
-        zIndex: 2000,
+        zIndex: 1300,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "2rem",
+        p: 3,
+        bgcolor: "rgba(0,0,0,0.9)",
+        backdropFilter: "blur(12px)",
         opacity: isVisible ? 1 : 0,
-        transition: "opacity 0.2s ease-in-out"
+        transition: "opacity .2s ease-in-out"
       }}
-      onClick={handleClose}
     >
-      <div
-        className="card"
-        style={{
-          maxWidth: "90vw",
-          maxHeight: "90vh",
+      <Paper
+        onClick={(e) => e.stopPropagation()}
+        sx={{
           width: "100%",
           height: "100%",
-          padding: "2rem",
+          maxWidth: "90vw",
+          maxHeight: "90vh",
+          p: 3,
           display: "flex",
           flexDirection: "column",
           transform: isVisible ? "scale(1)" : "scale(0.95)",
-          transition: "transform 0.2s ease-in-out",
-          background: "rgba(8, 8, 12, 0.95)"
+          transition: "transform .2s ease-in-out"
         }}
-        onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-          <div>
-            <h3 style={{ margin: 0, marginBottom: "0.25rem" }}>Visualizzazione disegno</h3>
-            <p className="status" style={{ margin: 0, fontSize: "0.85rem" }}>
-              {strokes.length} stroke · {Math.round(totalDuration / 1000)}s
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            style={{
-              padding: "0.5rem 0.75rem",
-              borderRadius: "8px",
-              border: "1px solid rgba(255,255,255,0.12)",
-              background: "transparent",
-              color: "#f4f1ec",
-              fontSize: "0.8rem",
-              cursor: "pointer"
-            }}
-          >
-            Chiudi
-          </button>
-        </div>
+        <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", mb: 3 }}>
+          <Box>
+            <Typography variant="h6" gutterBottom>
+              Replay del gesto
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {strokes.length} tratti · {Math.round(totalDuration / 1000)}s
+            </Typography>
+          </Box>
+          <IconButton onClick={handleClose} size="small" aria-label="Chiudi">
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Stack>
 
-        <div
-          style={{
+        <Box
+          sx={{
             flex: 1,
-            borderRadius: "16px",
-            border: "1px solid rgba(255,255,255,0.08)",
-            overflow: "hidden",
-            background: CANVAS_BG,
+            minHeight: 0,
             position: "relative",
-            minHeight: 0
+            borderRadius: 2,
+            border: "1px solid",
+            borderColor: "divider",
+            overflow: "hidden",
+            bgcolor: CANVAS_BG
           }}
         >
-          <canvas
+          <Box
+            component="canvas"
             ref={canvasRef}
-            style={{
-              width: "100%",
-              height: "100%",
-              display: "block"
-            }}
+            sx={{ width: "100%", height: "100%", display: "block" }}
           />
-        </div>
+        </Box>
 
-        <div style={{ marginTop: "1.5rem" }}>
-          <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem" }}>
-            <button
-              type="button"
-              onClick={handleReplay}
-              disabled={isPlaying}
-              style={{
-                flex: 1,
-                padding: "0.75rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: isPlaying ? "rgba(255,255,255,0.02)" : "rgba(244,241,236,0.12)",
-                color: "#f4f1ec",
-                fontSize: "0.85rem",
-                cursor: isPlaying ? "not-allowed" : "pointer",
-                fontWeight: 600
-              }}
-            >
-              {isPlaying ? "Riproduzione..." : "Riproduci"}
-            </button>
-          </div>
+        <Box sx={{ mt: 3 }}>
+          <Button
+            fullWidth
+            variant="contained"
+            color="inherit"
+            onClick={handleReplay}
+            disabled={isPlaying}
+            sx={{ mb: 1.5 }}
+          >
+            {isPlaying ? "Riproduzione..." : "Riproduci"}
+          </Button>
 
-          <div
-            style={{
+          <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
+            <Typography variant="caption" color="text.secondary">
+              Tratto {currentIndex + 1}/{strokes.length || 1}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {Math.round(progress * 100)}%
+            </Typography>
+          </Box>
+          <Box
+            sx={{
               height: 4,
               borderRadius: 999,
-              background: "rgba(255,255,255,0.07)",
-              marginBottom: "0.5rem"
+              bgcolor: "rgba(255,255,255,0.07)",
+              overflow: "hidden"
             }}
           >
-            <div
-              style={{
+            <Box
+              sx={{
                 width: `${progress * 100}%`,
                 height: "100%",
                 borderRadius: 999,
-                background: "rgba(244,241,236,0.9)",
-                transition: "width 0.1s linear"
+                bgcolor: "primary.main",
+                transition: "width .1s linear"
               }}
             />
-          </div>
-          <p className="status" style={{ margin: 0, fontSize: "0.75rem" }}>
-            Stroke {currentIndex + 1}/{strokes.length || 1}
-          </p>
-        </div>
-      </div>
-    </div>
+          </Box>
+        </Box>
+      </Paper>
+    </Box>
   );
 }
-

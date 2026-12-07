@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import Chip from "@mui/material/Chip";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import { feedPreview, chatConversations } from "@/lib/content";
 import { useFeedStore } from "@/lib/feed/store";
 import type { SessionPayload, StrokePath, StrokePayload } from "@/lib/stroke/types";
@@ -21,7 +28,7 @@ type FeedPost = {
   ownerId?: string;
   sessionDuration: string;
   strokesCount: number;
-  strokes: any[];
+  strokes: StrokePayload[];
   snippet: string;
   verified: boolean;
   hasPreview: boolean;
@@ -45,7 +52,6 @@ export function FeedPreview() {
   const dynamicItems = useFeedStore((state) => state.items);
   const reactions = useFeedStore((state) => state.reactions);
   const addReaction = useFeedStore((state) => state.addReaction);
-  const addFeedItem = useFeedStore((state) => state.addItem);
   const removeFeedItem = useFeedStore((state) => state.removeItem);
   const setItems = useFeedStore((state) => state.setItems);
   const setReactions = useFeedStore((state) => state.setReactions);
@@ -65,7 +71,7 @@ export function FeedPreview() {
           const data = await res.json();
           const roomItems = (data.items || []) as typeof dynamicItems;
           const roomReactions = (data.reactions || []) as typeof reactions;
-          
+
           // Aggiorna sempre (il confronto è troppo costoso e può causare problemi)
           setItems(roomItems);
           setReactions(roomReactions);
@@ -77,17 +83,17 @@ export function FeedPreview() {
 
     // Sincronizza immediatamente
     syncRoomFeed();
-    
+
     // Polling ogni 2 secondi
     const interval = setInterval(syncRoomFeed, 2000);
-    
+
     return () => clearInterval(interval);
   }, [roomId, setItems, setReactions]);
-  
+
   const filteredItems = dynamicItems.filter((item) =>
     selectedConversationId ? item.targetConversationId === selectedConversationId : !item.targetConversationId
   );
-  
+
   // Mostra solo items dinamici se una conversazione è selezionata, altrimenti mostra feedPreview se non ci sono items
   const mergedFeed = selectedConversationId
     ? filteredItems.map(toPreview)
@@ -116,7 +122,7 @@ export function FeedPreview() {
 
   const handleSendReaction = async (postId: string, strokes: StrokePath[]) => {
     if (!strokes.length) return;
-    
+
     const profile = getUserProfile();
     const serializedStrokes = serializeStrokes(strokes);
     const reaction = {
@@ -127,7 +133,7 @@ export function FeedPreview() {
       strokes: serializedStrokes,
       createdAt: Date.now()
     };
-    
+
     // Se siamo in una stanza, invia anche alla stanza
     if (roomId) {
       try {
@@ -142,7 +148,7 @@ export function FeedPreview() {
         console.error("Error sending reaction to room:", error);
       }
     }
-    
+
     addReaction(reaction);
   };
 
@@ -151,159 +157,159 @@ export function FeedPreview() {
   };
 
   return (
-    <div>
-      <div style={{ marginBottom: "1.5rem" }}>
-        <h2 style={{ marginBottom: "0.3rem" }}>
-          {selectedConversation ? selectedConversation.title : "Feed"}
-        </h2>
-        <p style={{ margin: 0, opacity: 0.75, fontSize: "0.9rem" }}>
-          {selectedConversation
-            ? "Messaggi di questa conversazione"
-            : "Disegni e messaggi della community"}
-        </p>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+    <Box>
+      <Box sx={{ mb: 2.5 }}>
+        <Typography variant="overline" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
+          Feed
+        </Typography>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          {selectedConversation ? selectedConversation.title : "Disegni e messaggi della community"}
+        </Typography>
+      </Box>
+      <Stack spacing={2}>
         {mergedFeed.length === 0 && selectedConversationId ? (
-          <div
-            style={{
-              padding: "2rem",
-              textAlign: "center",
-              opacity: 0.6,
-              border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: 20,
-              background: "rgba(8, 8, 12, 0.3)"
-            }}
-          >
-            <p style={{ margin: 0 }}>Nessun messaggio in questa conversazione</p>
-            <p style={{ margin: "0.5rem 0 0", fontSize: "0.85rem" }}>
+          <Card sx={{ p: 4, textAlign: "center" }}>
+            <Typography variant="body2" color="text.secondary">
+              Nessun messaggio in questa conversazione
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
               Disegna qualcosa e invialo qui
-            </p>
-          </div>
+            </Typography>
+          </Card>
         ) : (
           mergedFeed.map((post) => {
             const canDelete = post.ownerId === clientId;
             const reactionsForPost = postReactions(post.id);
             return (
-              <article
-                key={post.id}
-                style={{
-                  display: "flex",
-                  gap: "1.25rem",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  borderRadius: 20,
-                  padding: "1.25rem",
-                  background: "rgba(8, 8, 12, 0.6)",
-                  backdropFilter: "blur(12px)"
-                }}
-              >
-                {post.hasPreview && (
-                  <div style={{ flexShrink: 0 }}>
-                    <StrokePreview
-                      strokes={post.strokes}
-                      width={320}
-                      height={240}
-                      onClick={() => setViewerStrokes(post.strokes)}
-                    />
-                  </div>
-                )}
-                <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-                  <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", marginBottom: "0.75rem" }}>
-                    <Avatar label={post.avatar} emoji={post.avatarEmoji} />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-                        <p style={{ margin: 0 }}>{post.author}</p>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                          <span className="status">{post.sessionDuration}</span>
-                          {canDelete && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePost(post.id)}
-                              style={{
-                                padding: "0.2rem 0.45rem",
-                                borderRadius: "6px",
-                                border: "1px solid rgba(255,255,255,0.12)",
-                                background: "rgba(255,255,255,0.04)",
-                                color: "#f4f1ec",
-                                fontSize: "0.7rem",
-                                cursor: "pointer"
-                              }}
-                            >
-                              Elimina
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <p style={{ margin: "0 0 0.5rem", opacity: 0.8 }}>{post.snippet}</p>
-                  <p className="status" style={{ margin: "0 0 0.75rem" }}>
-                    {post.strokesCount} stroke · {post.verified ? "sessione verificata" : "in revisione"}
-                  </p>
-                  
-                  {reactionsForPost.length > 0 && (
-                    <div style={{ marginTop: "auto", paddingTop: "0.75rem", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                      <p className="status" style={{ margin: "0 0 0.5rem", fontSize: "0.75rem" }}>
-                        {reactionsForPost.length} reazione{reactionsForPost.length > 1 ? "i" : ""}
-                      </p>
-                      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                        {reactionsForPost.map((reaction) => (
-                          <div
-                            key={reaction.id}
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "0.4rem",
-                              padding: "0.4rem 0.6rem",
-                              borderRadius: "12px",
-                              border: "1px solid rgba(255,255,255,0.08)",
-                              background: "rgba(255,255,255,0.03)"
-                            }}
-                          >
-                            <StrokePreview
-                              strokes={reaction.strokes}
-                              width={40}
-                              height={30}
-                              onClick={() => setViewerStrokes(reaction.strokes)}
-                            />
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                              {reaction.avatar && (
-                                <span style={{ fontSize: "0.9rem" }}>{reaction.avatar}</span>
-                              )}
-                              <span className="status" style={{ fontSize: "0.7rem" }}>
-                                {reaction.author}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  
-                  <button
-                    type="button"
-                    onClick={() => setReactionDrawerPostId(post.id)}
-                    style={{
-                      marginTop: "0.75rem",
-                      padding: "0.5rem 0.75rem",
-                      borderRadius: "8px",
-                      border: "1px solid rgba(255,255,255,0.12)",
-                      background: "transparent",
-                      color: "#f4f1ec",
-                      fontSize: "0.8rem",
-                      cursor: "pointer",
-                      alignSelf: "flex-start"
+              <Card key={post.id} sx={{ p: 2, overflow: "hidden" }}>
+                <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", mb: 1.5 }}>
+                  <Avatar
+                    sx={{
+                      width: 38,
+                      height: 38,
+                      flexShrink: 0,
+                      border: "1px solid",
+                      borderColor: "divider",
+                      fontSize: post.avatarEmoji ? "1.3rem" : "0.85rem",
+                      fontWeight: 600
                     }}
                   >
-                    Reagisci
-                  </button>
-                </div>
-              </article>
+                    {post.avatarEmoji || post.avatar}
+                  </Avatar>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+                      {post.author}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      noWrap
+                      sx={{ display: "block" }}
+                    >
+                      {post.sessionDuration} · {post.strokesCount} tratti
+                    </Typography>
+                  </Box>
+                  {canDelete && (
+                    <Button
+                      size="small"
+                      color="inherit"
+                      onClick={() => handleDeletePost(post.id)}
+                    >
+                      Elimina
+                    </Button>
+                  )}
+                </Stack>
+
+                {post.hasPreview && (
+                  <Box sx={{ mb: 1.5 }}>
+                    <StrokePreview
+                      strokes={post.strokes}
+                      width="100%"
+                      height={170}
+                      onClick={() => setViewerStrokes(post.strokes)}
+                    />
+                  </Box>
+                )}
+
+                <Stack
+                  direction="row"
+                  spacing={0.75}
+                  sx={{ alignItems: "center", flexWrap: "wrap", mb: 0.5 }}
+                >
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    color={post.verified ? "success" : "default"}
+                    label={post.verified ? "sessione verificata" : "in revisione"}
+                  />
+                </Stack>
+                {!post.hasPreview && (
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                    {post.snippet}
+                  </Typography>
+                )}
+
+                {reactionsForPost.length > 0 && (
+                  <Box
+                    sx={{
+                      mt: 1.5,
+                      pt: 1.5,
+                      borderTop: "1px solid",
+                      borderColor: "divider"
+                    }}
+                  >
+                    <Typography variant="caption" color="text.secondary">
+                      {reactionsForPost.length} reazion{reactionsForPost.length > 1 ? "i" : "e"}
+                    </Typography>
+                    <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap", mt: 0.75 }}>
+                      {reactionsForPost.map((reaction) => (
+                        <Stack
+                          key={reaction.id}
+                          direction="row"
+                          spacing={0.5}
+                          sx={{
+                            pl: 0.5,
+                            pr: 1,
+                            py: 0.5,
+                            borderRadius: 999,
+                            border: "1px solid",
+                            borderColor: "divider",
+                            bgcolor: "action.hover",
+                            alignItems: "center",
+                            maxWidth: "100%"
+                          }}
+                        >
+                          <StrokePreview
+                            strokes={reaction.strokes}
+                            width={34}
+                            height={26}
+                            onClick={() => setViewerStrokes(reaction.strokes)}
+                          />
+                          <Typography variant="caption" color="text.secondary" noWrap>
+                            {reaction.avatar} {reaction.author}
+                          </Typography>
+                        </Stack>
+                      ))}
+                    </Stack>
+                  </Box>
+                )}
+
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="inherit"
+                  fullWidth
+                  onClick={() => setReactionDrawerPostId(post.id)}
+                  sx={{ mt: 1.5 }}
+                >
+                  Reagisci
+                </Button>
+              </Card>
             );
           })
         )}
-      </div>
-      
+      </Stack>
+
       {reactionDrawerPostId && (
         <ReactionDrawer
           postId={reactionDrawerPostId}
@@ -311,14 +317,11 @@ export function FeedPreview() {
           onSend={(strokes) => handleSendReaction(reactionDrawerPostId, strokes)}
         />
       )}
-      
+
       {viewerStrokes && (
-        <StrokeViewerModal
-          strokes={viewerStrokes}
-          onClose={() => setViewerStrokes(null)}
-        />
+        <StrokeViewerModal strokes={viewerStrokes} onClose={() => setViewerStrokes(null)} />
       )}
-    </div>
+    </Box>
   );
 }
 
@@ -347,29 +350,8 @@ function toPreview(item: {
     )}s`,
     strokesCount: item.payload.strokes.length,
     strokes: item.payload.strokes,
-    snippet: `Nuova sessione · ${item.payload.stats.strokesCount} gesture`,
+    snippet: `Nuova sessione · ${item.payload.stats.strokesCount} gesti`,
     verified: true,
     hasPreview: true
   };
 }
-
-function Avatar({ label, emoji }: { label: string; emoji?: string }) {
-  return (
-    <div
-      style={{
-        width: 46,
-        height: 46,
-        borderRadius: "50%",
-        border: "1px solid rgba(255,255,255,0.12)",
-        display: "grid",
-        placeItems: "center",
-        fontWeight: 600,
-        fontSize: emoji ? "1.5rem" : "0.9rem"
-      }}
-    >
-      {emoji || label}
-    </div>
-  );
-}
-
-

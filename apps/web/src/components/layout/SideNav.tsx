@@ -1,0 +1,169 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import ButtonBase from "@mui/material/ButtonBase";
+import Divider from "@mui/material/Divider";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
+import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
+import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import AddIcon from "@mui/icons-material/Add";
+import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
+import { Logo } from "./Logo";
+import { getUserProfile, type UserProfile } from "@/lib/user/profile";
+import { ProfileEditor } from "@/components/user/ProfileEditor";
+import { PrivacyCenterModal } from "@/components/privacy/PrivacyCenterModal";
+
+export type ShellView = "home" | "esplora" | "taccuino" | "riflessioni";
+
+const navItems: { id: ShellView; label: string; icon: typeof HomeOutlinedIcon }[] = [
+  { id: "home", label: "Home", icon: HomeOutlinedIcon },
+  { id: "esplora", label: "Esplora", icon: ExploreOutlinedIcon },
+  { id: "taccuino", label: "Il mio taccuino", icon: MenuBookOutlinedIcon },
+  { id: "riflessioni", label: "Riflessioni", icon: ChatBubbleOutlineOutlinedIcon }
+];
+
+type SideNavProps = {
+  active: ShellView;
+  onNavigate: (view: ShellView) => void;
+  onCompose: () => void;
+};
+
+export function SideNav({ active, onNavigate, onCompose }: SideNavProps) {
+  const [profile, setProfile] = useState<UserProfile>({ name: "", avatar: "👤" });
+  const [showEditor, setShowEditor] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+
+  useEffect(() => {
+    const loadProfile = () => setProfile(getUserProfile());
+    loadProfile();
+    window.addEventListener("profileUpdated", loadProfile);
+    return () => window.removeEventListener("profileUpdated", loadProfile);
+  }, []);
+
+  const handleProfileSave = (newProfile: UserProfile) => {
+    setProfile(newProfile);
+    window.dispatchEvent(new Event("profileUpdated"));
+  };
+
+  return (
+    <>
+      <Box
+        component="nav"
+        sx={{ display: "flex", flexDirection: "column", gap: 2.5, position: { md: "sticky" }, top: 20 }}
+      >
+        <Box>
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", mb: 0.75 }}>
+            <Logo size={36} />
+            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em" }}>
+              Lineografo
+            </Typography>
+          </Stack>
+          <Typography variant="caption" color="text.secondary">
+            Ogni segno è di una mano.
+          </Typography>
+        </Box>
+
+        <Stack spacing={0.5}>
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = active === item.id;
+            return (
+              <Box
+                key={item.id}
+                component="button"
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                aria-current={isActive ? "page" : undefined}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.25,
+                  px: 1.75,
+                  py: 1.1,
+                  borderRadius: "12px",
+                  textDecoration: "none",
+                  color: isActive ? "#ffffff" : "text.primary",
+                  bgcolor: isActive ? "#1c1917" : "transparent",
+                  fontSize: "0.95rem",
+                  fontWeight: isActive ? 600 : 500,
+                  cursor: "pointer",
+                  border: "none",
+                  textAlign: "left",
+                  transition: "background .15s ease",
+                  "&:hover": { bgcolor: isActive ? "#1c1917" : "rgba(28,25,23,0.06)" }
+                }}
+              >
+                <Icon fontSize="small" />
+                {item.label}
+              </Box>
+            );
+          })}
+        </Stack>
+
+        <Button
+          onClick={onCompose}
+          variant="contained"
+          color="primary"
+          startIcon={<AddIcon />}
+          size="large"
+          sx={{ justifyContent: "center", mt: 0.5 }}
+        >
+          Nuovo disegno
+        </Button>
+
+        <Divider sx={{ mt: 0.5 }} />
+
+        <Stack spacing={1}>
+          <Button
+            onClick={() => setShowPrivacy(true)}
+            variant="text"
+            color="inherit"
+            size="small"
+            startIcon={<ShieldOutlinedIcon fontSize="small" />}
+            sx={{ justifyContent: "flex-start", px: 1.5, color: "text.secondary" }}
+          >
+            Privacy
+          </Button>
+
+          <ButtonBase
+            onClick={() => setShowEditor(true)}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1.25,
+              px: 1.5,
+              py: 0.9,
+              borderRadius: 2,
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: "action.hover",
+              textAlign: "left",
+              transition: "background .2s"
+            }}
+          >
+            <Avatar sx={{ width: 34, height: 34, fontSize: "1.3rem", bgcolor: "transparent" }}>
+              {profile.avatar || "👤"}
+            </Avatar>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="caption" sx={{ display: "block", lineHeight: 1.2, fontWeight: 600 }}>
+                {profile.name || "Anonimo"}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
+                Modifica profilo
+              </Typography>
+            </Box>
+          </ButtonBase>
+        </Stack>
+      </Box>
+
+      {showEditor && <ProfileEditor onClose={() => setShowEditor(false)} onSave={handleProfileSave} />}
+      {showPrivacy && <PrivacyCenterModal onClose={() => setShowPrivacy(false)} />}
+    </>
+  );
+}

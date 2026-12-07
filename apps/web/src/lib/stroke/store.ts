@@ -6,7 +6,7 @@ const defaultState: StrokeStoreState = {
   strokes: [],
   totalDurationMs: 0,
   tool: "pen",
-  color: "#f4f1ec",
+  color: "#1c1917",
   width: 2.2
 };
 

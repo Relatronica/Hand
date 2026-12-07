@@ -1,11 +1,17 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useEffect } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import Slider from "@mui/material/Slider";
 import { useStrokeStore, selectStrokes } from "@/lib/stroke/store";
 import type { StrokePath, StrokePoint } from "@/lib/stroke/types";
 
-const CANVAS_BG = "#050505";
-const palette = ["#f4f1ec", "#f58a07", "#f14668", "#7dd3fc", "#34d399"];
+const CANVAS_BG = "#fbf8f3";
+const palette = ["#1c1917", "#c98a2b", "#b85c38", "#2f6f7c", "#5a8c5a"];
 
 interface ReactionDrawerProps {
   postId: string;
@@ -13,11 +19,10 @@ interface ReactionDrawerProps {
   onSend: (strokes: StrokePath[]) => void;
 }
 
-export function ReactionDrawer({ postId, onClose, onSend }: ReactionDrawerProps) {
+export function ReactionDrawer({ onClose, onSend }: ReactionDrawerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const strokes = useStrokeStore(selectStrokes);
   const activeStroke = useStrokeStore((state) => state.activeStroke);
-  const tool = useStrokeStore((state) => state.tool);
   const color = useStrokeStore((state) => state.color);
   const width = useStrokeStore((state) => state.width);
   const setColor = useStrokeStore((state) => state.setColor);
@@ -88,153 +93,116 @@ export function ReactionDrawer({ postId, onClose, onSend }: ReactionDrawerProps)
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.85)",
-        backdropFilter: "blur(8px)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2rem"
-      }}
+    <Box
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
+      sx={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 1300,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        p: 3,
+        bgcolor: "rgba(0,0,0,0.85)",
+        backdropFilter: "blur(8px)"
+      }}
     >
-      <div
-        className="card"
-        style={{
-          maxWidth: 500,
-          width: "100%",
-          padding: "1.5rem"
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div style={{ marginBottom: "1rem" }}>
-          <h3 style={{ marginTop: 0, marginBottom: "0.5rem" }}>Disegna reazione</h3>
-          <p className="status" style={{ margin: 0, fontSize: "0.85rem" }}>
-            Crea una reazione disegnata per questo post
-          </p>
-        </div>
+      <Paper sx={{ width: "100%", maxWidth: 500, p: 3 }}>
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="h6" gutterBottom>
+            Disegna una reazione
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Rispondi con un gesto, non con un like.
+          </Typography>
+        </Box>
 
-        <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.75rem", flexWrap: "wrap" }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 2, flexWrap: "wrap" }}>
           {palette.map((swatch) => (
-            <button
+            <Box
               key={swatch}
+              component="button"
               type="button"
               onClick={() => setColor(swatch)}
-              style={{
+              aria-label={`Colore ${swatch}`}
+              sx={{
                 width: 28,
                 height: 28,
                 borderRadius: "50%",
-                border:
-                  color === swatch
-                    ? "2px solid rgba(244,241,236,0.9)"
-                    : "2px solid rgba(255,255,255,0.08)",
-                background: swatch,
-                cursor: "pointer"
+                cursor: "pointer",
+                bgcolor: swatch,
+                border: "2px solid",
+                borderColor: color === swatch ? "text.primary" : "divider"
               }}
             />
           ))}
-          <div style={{ flex: 1, marginLeft: "0.4rem", minWidth: 100 }}>
-            <input
-              type="range"
+          <Box sx={{ flex: 1, minWidth: 100, ml: 1 }}>
+            <Slider
+              size="small"
               min={1}
               max={6}
               step={0.2}
               value={width}
-              onChange={(e) => setWidth(Number(e.target.value))}
-              style={{ width: "100%" }}
+              onChange={(_, value) => setWidth(value as number)}
+              aria-label="Spessore tratto"
             />
-          </div>
-        </div>
+          </Box>
+        </Stack>
 
-        <div
-          style={{
-            borderRadius: "16px",
-            border: "1px solid rgba(255,255,255,0.08)",
+        <Box
+          sx={{
+            borderRadius: 2,
+            border: "1px solid",
+            borderColor: "divider",
             overflow: "hidden",
-            background: CANVAS_BG,
-            marginBottom: "1rem"
+            bgcolor: CANVAS_BG,
+            mb: 2
           }}
         >
-          <canvas
+          <Box
+            component="canvas"
             ref={canvasRef}
-            style={{
-              width: "100%",
-              height: 200,
-              display: "block",
-              cursor: "crosshair"
-            }}
             onPointerDown={handlePointer}
             onPointerMove={handlePointer}
             onPointerUp={handlePointer}
             onPointerCancel={handlePointer}
+            sx={{ width: "100%", height: 200, display: "block", cursor: "crosshair" }}
           />
-        </div>
+        </Box>
 
-        <div style={{ display: "flex", gap: "0.5rem" }}>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              flex: 1,
-              padding: "0.75rem",
-              borderRadius: "12px",
-              border: "1px solid rgba(255,255,255,0.12)",
-              background: "transparent",
-              color: "#f4f1ec",
-              cursor: "pointer"
-            }}
-          >
+        <Stack direction="row" spacing={1}>
+          <Button fullWidth variant="text" color="inherit" onClick={onClose}>
             Annulla
-          </button>
-          <button
-            type="button"
-            onClick={handleReset}
-            style={{
-              padding: "0.75rem 1rem",
-              borderRadius: "12px",
-              border: "1px solid rgba(255,255,255,0.12)",
-              background: "transparent",
-              color: "#f4f1ec",
-              cursor: "pointer"
-            }}
-          >
+          </Button>
+          <Button variant="text" color="inherit" onClick={handleReset}>
             Reset
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            fullWidth
+            variant="contained"
+            color="inherit"
             onClick={handleSend}
             disabled={!strokes.length}
-            style={{
-              flex: 1,
-              padding: "0.75rem",
-              borderRadius: "12px",
-              border: "1px solid rgba(255,255,255,0.12)",
-              background: strokes.length
-                ? "rgba(244,241,236,0.12)"
-                : "rgba(255,255,255,0.02)",
-              color: "#f4f1ec",
-              cursor: strokes.length ? "pointer" : "not-allowed",
-              fontWeight: 600
-            }}
           >
             Invia reazione
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </Stack>
+      </Paper>
+    </Box>
   );
 }
 
 function redrawCanvas(ctx: CanvasRenderingContext2D, strokes: StrokePath[]) {
   ctx.save();
   ctx.fillStyle = CANVAS_BG;
-  ctx.fillRect(0, 0, ctx.canvas.width / (window.devicePixelRatio || 1), ctx.canvas.height / (window.devicePixelRatio || 1));
+  ctx.fillRect(
+    0,
+    0,
+    ctx.canvas.width / (window.devicePixelRatio || 1),
+    ctx.canvas.height / (window.devicePixelRatio || 1)
+  );
   ctx.restore();
 
   strokes.forEach((stroke) => {
@@ -253,4 +221,3 @@ function redrawCanvas(ctx: CanvasRenderingContext2D, strokes: StrokePath[]) {
     ctx.stroke();
   });
 }
-

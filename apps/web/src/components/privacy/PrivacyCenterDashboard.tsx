@@ -1,6 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import Typography from "@mui/material/Typography";
+import DownloadIcon from "@mui/icons-material/Download";
+import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import { getUserProfile } from "@/lib/user/profile";
 import {
   getConsentPreferences,
@@ -52,25 +61,16 @@ export function PrivacyCenterDashboard() {
   };
 
   const handleEmailClick = () => {
-    window.location.href = `mailto:${PRIVACY_EMAIL}?subject=Richiesta%20GDPR%20Hand`;
+    window.location.href = `mailto:${PRIVACY_EMAIL}?subject=Richiesta%20GDPR%20Lineografo`;
   };
 
   return (
-    <div style={{ padding: "2rem", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-      <header>
-        <p style={{ opacity: 0.7, marginBottom: "0.5rem" }}>Privacy Center</p>
-        <h1 style={{ margin: 0 }}>Controlla i tuoi dati</h1>
-        <p style={{ maxWidth: 640, opacity: 0.8 }}>
-          Scarica esportazioni, gestisci consensi biometrici e apri richieste GDPR direttamente da
-          qui. Ogni azione viene registrata e notificata al team privacy.
-        </p>
-      </header>
-
-      <section
-        style={{
+    <Stack spacing={3}>
+      <Box
+        sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "1rem"
+          gap: 2,
+          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }
         }}
       >
         <StatCard label="Sessioni locali" value={`${strokeCount}`} description="Stroke salvati sul device" />
@@ -80,11 +80,11 @@ export function PrivacyCenterDashboard() {
           description={
             consents.biometricProcessing.grantedAt
               ? `Dato il ${new Date(consents.biometricProcessing.grantedAt).toLocaleDateString()}`
-              : "Richiesto per usare Hand"
+              : "Richiesto per firmare i contenuti"
           }
         />
         <StatCard
-          label="Consenso ML"
+          label="Consenso dati per ricerca"
           value={consents.mlResearch.granted ? "Attivo" : "Disattivato"}
           description={
             consents.mlResearch.grantedAt
@@ -94,145 +94,136 @@ export function PrivacyCenterDashboard() {
         />
         <StatCard
           label="Richieste GDPR"
-          value="relatronica@gmail.com"
+          value={PRIVACY_EMAIL}
           description="Invia email dedicata per accesso/cancellazione"
         />
-      </section>
+      </Box>
 
-      <section className="card" style={{ padding: "1.5rem", borderRadius: "16px" }}>
-        <h2>Esporta i tuoi dati</h2>
-        <p style={{ opacity: 0.8, maxWidth: 520 }}>
-          Ottieni un pacchetto JSON con profilo, consensi e un estratto dei tuoi stroke locali. Il
-          download resta disponibile solo sul tuo dispositivo.
-        </p>
-        <button
-          onClick={handleExport}
-          disabled={exporting}
-          style={{
-            marginTop: "1rem",
-            padding: "0.85rem 1.5rem",
-            borderRadius: "999px",
-            background: exporting ? "rgba(255,255,255,0.1)" : "rgba(244,241,236,0.2)",
-            border: "none",
-            cursor: exporting ? "wait" : "pointer",
-            color: "#0b0b0b",
-            fontWeight: 600
-          }}
-        >
-          {exporting ? "Preparazione..." : "Scarica esportazione JSON"}
-        </button>
-      </section>
+      <Card>
+        <CardContent sx={{ p: 3 }}>
+          <Typography variant="h6" sx={{ mb: 1 }}>
+            Esporta i tuoi dati
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 560 }}>
+            Ottieni un pacchetto JSON con profilo, consensi e un estratto dei tuoi stroke locali. Il
+            download resta disponibile solo sul tuo dispositivo.
+          </Typography>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleExport}
+            disabled={exporting}
+            startIcon={<DownloadIcon />}
+            sx={{ mt: 2 }}
+          >
+            {exporting ? "Preparazione..." : "Scarica esportazione JSON"}
+          </Button>
+        </CardContent>
+      </Card>
 
-      <section className="card" style={{ padding: "1.5rem", borderRadius: "16px" }}>
-        <h2>Gestisci consensi</h2>
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <ToggleRow
-            title="Trattamento dati biometrici"
-            description="Necessario per firmare i contenuti con stroke, pressione e watermark."
-            checked={consents.biometricProcessing.granted}
-            onChange={(checked) => handleConsentToggle("biometricProcessing", checked)}
-          />
-          <ToggleRow
-            title="Uso pseudonimizzato per ML anti-AI"
-            description="Contribuisci ad allenare i classificatori texture; puoi disattivarlo."
-            checked={consents.mlResearch.granted}
-            onChange={(checked) => handleConsentToggle("mlResearch", checked)}
-          />
-        </div>
-      </section>
+      <Card>
+        <CardContent sx={{ p: 3 }}>
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            Gestisci consensi
+          </Typography>
+          <Stack spacing={2}>
+            <ToggleRow
+              title="Trattamento dati biometrici"
+              description="Necessario per firmare i contenuti con stroke, pressione e watermark."
+              checked={consents.biometricProcessing.granted}
+              onChange={(checked) => handleConsentToggle("biometricProcessing", checked)}
+            />
+            <ToggleRow
+              title="Uso pseudonimizzato dei dati per la ricerca"
+              description="Contribuisce a migliorare i controlli di autenticità del gesto; puoi disattivarlo."
+              checked={consents.mlResearch.granted}
+              onChange={(checked) => handleConsentToggle("mlResearch", checked)}
+            />
+          </Stack>
+        </CardContent>
+      </Card>
 
-      <section className="card" style={{ padding: "1.5rem", borderRadius: "16px" }}>
-        <h2>Richieste GDPR</h2>
-        <p style={{ opacity: 0.85, maxWidth: 560 }}>
-          Per esercitare i diritti di accesso, cancellazione, portabilità o limitazione scrivi a{" "}
-          <a href={`mailto:${PRIVACY_EMAIL}`} style={{ color: "#f4f1ec", fontWeight: 600 }}>
-            {PRIVACY_EMAIL}
-          </a>
-          . Riceverai conferma e risposta entro 30 giorni, come previsto dal GDPR.
-        </p>
-        <ul style={{ margin: "1rem 0", paddingLeft: "1.25rem", opacity: 0.8, lineHeight: 1.6 }}>
-          <li>Indica l’email usata su Hand o allega screenshot del profilo per identificarci.</li>
-          <li>Specifica che tipo di richiesta stai facendo (accesso, cancellazione, ecc.).</li>
-          <li>Aggiungi eventuali dettagli utili (post specifici, riferimento sessioni).</li>
-        </ul>
-        <button
-          type="button"
-          onClick={handleEmailClick}
-          style={{
-            padding: "0.75rem 1.5rem",
-            borderRadius: "999px",
-            border: "1px solid rgba(255,255,255,0.15)",
-            background: "rgba(244,241,236,0.15)",
-            color: "#0b0b0b",
-            fontWeight: 600,
-            cursor: "pointer"
-          }}
-        >
-          Apri email per richiesta GDPR
-        </button>
-      </section>
-    </div>
+      <Card>
+        <CardContent sx={{ p: 3 }}>
+          <Typography variant="h6" sx={{ mb: 1 }}>
+            Richieste GDPR
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 620 }}>
+            Per esercitare i diritti di accesso, cancellazione, portabilità o limitazione scrivi a{" "}
+            <Box component="a" href={`mailto:${PRIVACY_EMAIL}`} sx={{ color: "primary.main", fontWeight: 600 }}>
+              {PRIVACY_EMAIL}
+            </Box>
+            . Riceverai conferma e risposta entro 30 giorni, come previsto dal GDPR.
+          </Typography>
+          <Stack component="ul" spacing={0.75} sx={{ mt: 2, mb: 2, pl: 2.5 }}>
+            <Typography component="li" variant="body2" color="text.secondary">
+              Indica l&apos;email usata su Lineografo o allega uno screenshot del profilo per identificarci.
+            </Typography>
+            <Typography component="li" variant="body2" color="text.secondary">
+              Specifica che tipo di richiesta stai facendo (accesso, cancellazione, ecc.).
+            </Typography>
+            <Typography component="li" variant="body2" color="text.secondary">
+              Aggiungi eventuali dettagli utili (contenuti specifici, riferimento sessioni).
+            </Typography>
+          </Stack>
+          <Button variant="outlined" onClick={handleEmailClick} startIcon={<MailOutlinedIcon />}>
+            Apri email per richiesta GDPR
+          </Button>
+        </CardContent>
+      </Card>
+    </Stack>
   );
 }
 
-interface StatCardProps {
-  label: string;
-  value: string;
-  description: string;
-}
-
-function StatCard({ label, value, description }: StatCardProps) {
+function StatCard({ label, value, description }: { label: string; value: string; description: string }) {
   return (
-    <div
-      className="card"
-      style={{
-        padding: "1.25rem",
-        borderRadius: "12px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "0.35rem"
-      }}
-    >
-      <span style={{ opacity: 0.7, fontSize: "0.85rem" }}>{label}</span>
-      <strong style={{ fontSize: "1.5rem" }}>{value}</strong>
-      <span style={{ opacity: 0.7, fontSize: "0.85rem" }}>{description}</span>
-    </div>
+    <Card>
+      <CardContent sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 0.5 }}>
+        <Typography variant="overline" color="text.secondary">
+          {label}
+        </Typography>
+        <Typography variant="h6" noWrap title={value}>
+          {value}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {description}
+        </Typography>
+      </CardContent>
+    </Card>
   );
 }
 
-interface ToggleRowProps {
+function ToggleRow({
+  title,
+  description,
+  checked,
+  onChange
+}: {
   title: string;
   description: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
-}
-
-function ToggleRow({ title, description, checked, onChange }: ToggleRowProps) {
+}) {
   return (
-    <label
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        gap: "1rem",
+    <Stack
+      direction="row"
+      spacing={2}
+      sx={{
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: 3,
+        p: 2,
         alignItems: "center",
-        border: "1px solid rgba(255,255,255,0.1)",
-        padding: "1rem",
-        borderRadius: "12px",
-        cursor: "pointer"
+        justifyContent: "space-between"
       }}
     >
-      <div>
-        <strong>{title}</strong>
-        <p style={{ opacity: 0.8, margin: 0 }}>{description}</p>
-      </div>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        style={{ width: "1.5rem", height: "1.5rem" }}
-      />
-    </label>
+      <Box>
+        <Typography variant="subtitle2">{title}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {description}
+        </Typography>
+      </Box>
+      <Switch checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    </Stack>
   );
 }
-
-

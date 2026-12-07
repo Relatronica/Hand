@@ -1,5 +1,10 @@
 "use client";
 
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import IconButton from "@mui/material/IconButton";
+import CloseIcon from "@mui/icons-material/Close";
 import { PrivacyCenterDashboard } from "./PrivacyCenterDashboard";
 
 interface PrivacyCenterModalProps {
@@ -8,57 +13,18 @@ interface PrivacyCenterModalProps {
 
 export function PrivacyCenterModal({ onClose }: PrivacyCenterModalProps) {
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 4000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2rem",
-        background: "rgba(2,2,6,0.92)",
-        backdropFilter: "blur(14px)"
-      }}
-    >
-      <div
-        style={{
-          width: "min(960px, 100%)",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          borderRadius: "24px",
-          border: "1px solid rgba(255,255,255,0.08)",
-          background: "rgba(8,8,12,0.95)",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
-          position: "relative"
-        }}
+    <Dialog open onClose={onClose} maxWidth="md" fullWidth scroll="paper">
+      <DialogTitle
+        sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pr: 1.5 }}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Chiudi Privacy Center"
-          style={{
-            position: "absolute",
-            top: "1rem",
-            right: "1rem",
-            width: "40px",
-            height: "40px",
-            borderRadius: "50%",
-            border: "1px solid rgba(255,255,255,0.1)",
-            background: "rgba(255,255,255,0.05)",
-            color: "#fefdfb",
-            cursor: "pointer",
-            fontSize: "1.25rem"
-          }}
-        >
-          ×
-        </button>
+        Privacy Center
+        <IconButton onClick={onClose} aria-label="Chiudi Privacy Center">
+          <CloseIcon />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent dividers sx={{ pt: 3 }}>
         <PrivacyCenterDashboard />
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
-
-

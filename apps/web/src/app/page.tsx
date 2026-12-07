@@ -1,25 +1,12 @@
-"use client";
+import type { Metadata } from "next";
+import { AppShell } from "@/components/layout/AppShell";
 
-import { StudioBox } from "@/components/canvas/StudioBox";
-import { SharePanel } from "@/components/share/SharePanel";
-import { NavBar } from "@/components/layout/NavBar";
-import { RoomSidebar } from "@/components/rooms/RoomSidebar";
-import { HomeFeedGate } from "@/components/landing/HomeFeedGate";
+export const metadata: Metadata = {
+  title: "Lineografo · La linea è la prova",
+  description:
+    "Un'infrastruttura per il gesto umano: ogni segno nasce da una mano, con il suo tempo, i suoi errori e la sua fatica. Non un manifesto, una pratica."
+};
 
 export default function HomePage() {
-  return (
-    <main>
-      <NavBar />
-      <div className="main-layout">
-        <RoomSidebar />
-        <div className="feed-center">
-          <HomeFeedGate />
-        </div>
-        <div className="studio-fixed">
-          <StudioBox />
-          <SharePanel />
-        </div>
-      </div>
-    </main>
-  );
+  return <AppShell />;
 }

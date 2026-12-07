@@ -1,14 +1,26 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import Slider from "@mui/material/Slider";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { useStrokeStore, selectStrokes } from "@/lib/stroke/store";
 import type { StrokePath } from "@/lib/stroke/types";
 import { serializeStrokes } from "@/lib/stroke/serializer";
 
+const CANVAS_BG = "#fbf8f3";
+
 const colorPalette = [
-  "#f14668", "#f58a07", "#7dd3fc", "#34d399", "#a8ee90",
-  "#f6c76d", "#c084fc", "#fb7185", "#60a5fa", "#4ade80"
+  "#b85c38", "#c98a2b", "#2f6f7c", "#5a8c5a", "#7c5c8c",
+  "#b87333", "#6b7280", "#1c1917"
 ];
+
+const iconPalette = ["#f4f1ec", "#f58a07", "#f14668", "#7dd3fc"];
 
 interface CreateRoomModalProps {
   onClose: () => void;
@@ -21,7 +33,6 @@ export function CreateRoomModal({ onClose, onCreate }: CreateRoomModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const strokes = useStrokeStore(selectStrokes);
   const activeStroke = useStrokeStore((state) => state.activeStroke);
-  const tool = useStrokeStore((state) => state.tool);
   const color = useStrokeStore((state) => state.color);
   const width = useStrokeStore((state) => state.width);
   const setColor = useStrokeStore((state) => state.setColor);
@@ -82,7 +93,7 @@ export function CreateRoomModal({ onClose, onCreate }: CreateRoomModalProps) {
 
   const handleCreate = () => {
     if (!name.trim()) return;
-    
+
     const icon = strokes.length > 0 ? serializeStrokes(strokes) : undefined;
     onCreate({
       name: name.trim(),
@@ -97,237 +108,145 @@ export function CreateRoomModal({ onClose, onCreate }: CreateRoomModalProps) {
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.95)",
-        backdropFilter: "blur(12px)",
-        zIndex: 3000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2rem"
-      }}
-      onClick={onClose}
-    >
-      <div
-        className="card"
-        style={{
-          maxWidth: 600,
-          width: "100%",
-          padding: "2rem"
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div style={{ marginBottom: "2rem", textAlign: "center" }}>
-          <h2 style={{ marginTop: 0, marginBottom: "0.5rem" }}>Crea nuova stanza</h2>
-          <p style={{ opacity: 0.8, margin: 0 }}>
-            Scegli un nome, un colore e disegna un'icona
-          </p>
-        </div>
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogContent sx={{ p: 3 }}>
+        <Box sx={{ mb: 3, textAlign: "center" }}>
+          <Typography variant="h6" gutterBottom>
+            Crea una stanza
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Scegli un nome, un colore e disegna un&apos;icona
+          </Typography>
+        </Box>
 
-        <form
+        <Box
+          component="form"
           onSubmit={(e) => {
             e.preventDefault();
             handleCreate();
           }}
         >
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label
-              htmlFor="room-name"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontSize: "0.9rem",
-                opacity: 0.9
-              }}
-            >
-              Nome stanza
-            </label>
-            <input
-              id="room-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Nome della stanza"
-              autoFocus
-              minLength={2}
-              maxLength={30}
-              required
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: "rgba(255,255,255,0.05)",
-                color: "#f4f1ec",
-                fontSize: "1rem"
-              }}
-            />
-          </div>
+          <TextField
+            id="room-name"
+            label="Nome stanza"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Nome della stanza"
+            autoFocus
+            fullWidth
+            required
+            slotProps={{ htmlInput: { minLength: 2, maxLength: 30 } }}
+            sx={{ mb: 3 }}
+          />
 
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "0.75rem",
-                fontSize: "0.9rem",
-                opacity: 0.9
-              }}
-            >
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="body2" sx={{ mb: 1.5 }}>
               Colore
-            </label>
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            </Typography>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
               {colorPalette.map((col) => (
-                <button
+                <Box
                   key={col}
+                  component="button"
                   type="button"
+                  aria-label={`Colore ${col}`}
                   onClick={() => setSelectedColor(col)}
-                  style={{
+                  sx={{
                     width: 40,
                     height: 40,
-                    borderRadius: "8px",
-                    border:
-                      selectedColor === col
-                        ? "2px solid rgba(244,241,236,0.9)"
-                        : "2px solid rgba(255,255,255,0.08)",
-                    background: col,
-                    cursor: "pointer"
+                    borderRadius: 2,
+                    cursor: "pointer",
+                    bgcolor: col,
+                    border: "2px solid",
+                    borderColor: selectedColor === col ? "text.primary" : "divider"
                   }}
                 />
               ))}
-            </div>
-          </div>
+            </Stack>
+          </Box>
 
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "0.75rem",
-                fontSize: "0.9rem",
-                opacity: 0.9
-              }}
-            >
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="body2" sx={{ mb: 1.5 }}>
               Icona (opzionale)
-            </label>
-            <div
-              style={{
-                borderRadius: "12px",
-                border: "1px solid rgba(255,255,255,0.08)",
+            </Typography>
+            <Box
+              sx={{
+                borderRadius: 2,
+                border: "1px solid",
+                borderColor: "divider",
                 overflow: "hidden",
-                background: "#050505"
+                bgcolor: CANVAS_BG
               }}
             >
-              <canvas
+              <Box
+                component="canvas"
                 ref={canvasRef}
-                style={{
-                  width: "100%",
-                  height: 120,
-                  display: "block",
-                  cursor: "crosshair"
-                }}
                 onPointerDown={handlePointer}
                 onPointerMove={handlePointer}
                 onPointerUp={handlePointer}
                 onPointerCancel={handlePointer}
+                sx={{ width: "100%", height: 120, display: "block", cursor: "crosshair" }}
               />
-            </div>
-            <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
-              <div style={{ display: "flex", gap: "0.3rem", alignItems: "center", flex: 1 }}>
-                {["#f4f1ec", "#f58a07", "#f14668", "#7dd3fc"].map((swatch) => (
-                  <button
-                    key={swatch}
-                    type="button"
-                    onClick={() => setColor(swatch)}
-                    style={{
-                      width: 24,
-                      height: 24,
-                      borderRadius: "50%",
-                      border:
-                        color === swatch
-                          ? "2px solid rgba(244,241,236,0.9)"
-                          : "2px solid rgba(255,255,255,0.08)",
-                      background: swatch,
-                      cursor: "pointer"
-                    }}
-                  />
-                ))}
-                <input
-                  type="range"
+            </Box>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 1 }}>
+              {iconPalette.map((swatch) => (
+                <Box
+                  key={swatch}
+                  component="button"
+                  type="button"
+                  aria-label={`Colore tratto ${swatch}`}
+                  onClick={() => setColor(swatch)}
+                  sx={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: "50%",
+                    cursor: "pointer",
+                    bgcolor: swatch,
+                    border: "2px solid",
+                    borderColor: color === swatch ? "text.primary" : "divider"
+                  }}
+                />
+              ))}
+              <Box sx={{ flex: 1, mx: 1 }}>
+                <Slider
+                  size="small"
                   min={1}
                   max={4}
                   step={0.2}
                   value={width}
-                  onChange={(e) => setWidth(Number(e.target.value))}
-                  style={{ flex: 1, marginLeft: "0.5rem" }}
+                  onChange={(_, value) => setWidth(value as number)}
+                  aria-label="Spessore tratto"
                 />
-              </div>
-              <button
-                type="button"
-                onClick={handleReset}
-                style={{
-                  padding: "0.4rem 0.8rem",
-                  borderRadius: "8px",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  background: "transparent",
-                  color: "#f4f1ec",
-                  fontSize: "0.8rem",
-                  cursor: "pointer"
-                }}
-              >
+              </Box>
+              <Button size="small" variant="text" color="inherit" onClick={handleReset}>
                 Reset
-              </button>
-            </div>
-          </div>
+              </Button>
+            </Stack>
+          </Box>
 
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <button
-              type="button"
-              onClick={onClose}
-              style={{
-                flex: 1,
-                padding: "0.75rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: "transparent",
-                color: "#f4f1ec",
-                fontSize: "1rem",
-                cursor: "pointer"
-              }}
-            >
+          <Stack direction="row" spacing={1}>
+            <Button fullWidth variant="text" color="inherit" onClick={onClose}>
               Annulla
-            </button>
-            <button
-              type="submit"
-              disabled={!name.trim()}
-              style={{
-                flex: 1,
-                padding: "0.75rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: name.trim()
-                  ? "rgba(244,241,236,0.12)"
-                  : "rgba(255,255,255,0.02)",
-                color: "#f4f1ec",
-                fontSize: "1rem",
-                cursor: name.trim() ? "pointer" : "not-allowed",
-                fontWeight: 600
-              }}
-            >
+            </Button>
+            <Button fullWidth type="submit" variant="contained" color="inherit" disabled={!name.trim()}>
               Crea stanza
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </Button>
+          </Stack>
+        </Box>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 function redrawCanvas(ctx: CanvasRenderingContext2D, strokes: StrokePath[]) {
   ctx.save();
-  ctx.fillStyle = "#050505";
-  ctx.fillRect(0, 0, ctx.canvas.width / (window.devicePixelRatio || 1), ctx.canvas.height / (window.devicePixelRatio || 1));
+  ctx.fillStyle = CANVAS_BG;
+  ctx.fillRect(
+    0,
+    0,
+    ctx.canvas.width / (window.devicePixelRatio || 1),
+    ctx.canvas.height / (window.devicePixelRatio || 1)
+  );
   ctx.restore();
 
   strokes.forEach((stroke) => {
@@ -346,4 +265,3 @@ function redrawCanvas(ctx: CanvasRenderingContext2D, strokes: StrokePath[]) {
     ctx.stroke();
   });
 }
-

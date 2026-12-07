@@ -1,103 +1,125 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import Box from "@mui/material/Box";
 import type { StrokePayload } from "@/lib/stroke/types";
 
 interface StrokePreviewProps {
   strokes: StrokePayload[];
-  width?: number;
+  /** Numero di pixel oppure stringa CSS (es. "100%") per adattarsi al contenitore. */
+  width?: number | string;
   height?: number;
   onClick?: () => void;
 }
 
-const CANVAS_BG = "#050505";
+const CANVAS_BG = "#fbf8f3";
 
 export function StrokePreview({ strokes, width = 120, height = 80, onClick }: StrokePreviewProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  const render = useCallback(
+    (renderWidth: number) => {
+      const canvas = canvasRef.current;
+      if (!canvas || !strokes.length || renderWidth <= 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(renderWidth * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      // setTransform (non scale) per evitare trasformazioni cumulative a ogni render
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = CANVAS_BG;
+      ctx.fillRect(0, 0, renderWidth, height);
+
+      // Normalizza le coordinate per riempire l'anteprima
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+
+      strokes.forEach((stroke) => {
+        stroke.points.forEach(([x, y]) => {
+          minX = Math.min(minX, x);
+          minY = Math.min(minY, y);
+          maxX = Math.max(maxX, x);
+          maxY = Math.max(maxY, y);
+        });
+      });
+
+      const scaleX = (renderWidth - 8) / Math.max(maxX - minX, 1);
+      const scaleY = (height - 8) / Math.max(maxY - minY, 1);
+      const scale = Math.min(scaleX, scaleY, 1);
+      const offsetX = (renderWidth - (maxX - minX) * scale) / 2 - minX * scale;
+      const offsetY = (height - (maxY - minY) * scale) / 2 - minY * scale;
+
+      strokes.forEach((stroke) => {
+        ctx.strokeStyle = stroke.color;
+        ctx.lineWidth = stroke.width * scale;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+
+        stroke.points.forEach(([x, y], index) => {
+          const px = x * scale + offsetX;
+          const py = y * scale + offsetY;
+          if (index === 0) {
+            ctx.moveTo(px, py);
+          } else {
+            ctx.lineTo(px, py);
+          }
+        });
+        ctx.stroke();
+      });
+    },
+    [strokes, height]
+  );
+
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !strokes.length) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.scale(dpr, dpr);
-    ctx.fillStyle = CANVAS_BG;
-    ctx.fillRect(0, 0, width, height);
-
-    // Normalize coordinates to fit preview size
-    let minX = Infinity,
-      minY = Infinity,
-      maxX = -Infinity,
-      maxY = -Infinity;
-
-    strokes.forEach((stroke) => {
-      stroke.points.forEach(([x, y]) => {
-        minX = Math.min(minX, x);
-        minY = Math.min(minY, y);
-        maxX = Math.max(maxX, x);
-        maxY = Math.max(maxY, y);
-      });
-    });
-
-    const scaleX = (width - 8) / Math.max(maxX - minX, 1);
-    const scaleY = (height - 8) / Math.max(maxY - minY, 1);
-    const scale = Math.min(scaleX, scaleY, 1);
-    const offsetX = (width - (maxX - minX) * scale) / 2 - minX * scale;
-    const offsetY = (height - (maxY - minY) * scale) / 2 - minY * scale;
-
-    strokes.forEach((stroke) => {
-      ctx.strokeStyle = stroke.color;
-      ctx.lineWidth = stroke.width * scale;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-
-      stroke.points.forEach(([x, y], index) => {
-        const px = x * scale + offsetX;
-        const py = y * scale + offsetY;
-        if (index === 0) {
-          ctx.moveTo(px, py);
-        } else {
-          ctx.lineTo(px, py);
-        }
-      });
-      ctx.stroke();
-    });
-  }, [strokes, width, height]);
+    if (typeof width === "number") {
+      render(width);
+      return;
+    }
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+    const update = () => render(wrapper.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, [width, render]);
 
   if (!strokes.length) return null;
 
-  return (
-    <canvas
+  const canvas = (
+    <Box
+      component="canvas"
       ref={canvasRef}
       onClick={onClick}
-      style={{
+      sx={{
         width,
         height,
-        borderRadius: "12px",
-        border: "1px solid rgba(255,255,255,0.08)",
-        background: CANVAS_BG,
+        display: "block",
+        borderRadius: 2,
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: CANVAS_BG,
         cursor: onClick ? "pointer" : "default",
-        transition: "transform 0.2s, opacity 0.2s"
-      }}
-      onMouseEnter={(e) => {
-        if (onClick) {
-          e.currentTarget.style.transform = "scale(1.02)";
-          e.currentTarget.style.opacity = "0.9";
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (onClick) {
-          e.currentTarget.style.transform = "scale(1)";
-          e.currentTarget.style.opacity = "1";
-        }
+        transition: "transform .2s ease, opacity .2s ease",
+        ...(onClick && {
+          "&:hover": { transform: "scale(1.02)", opacity: 0.9 }
+        })
       }}
     />
   );
-}
 
+  if (typeof width === "number") return canvas;
+
+  return (
+    <Box ref={wrapperRef} sx={{ width: "100%" }}>
+      {canvas}
+    </Box>
+  );
+}

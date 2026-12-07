@@ -19,7 +19,7 @@ export function ChatThread() {
       style={{
         borderRadius: 24,
         border: "1px solid rgba(255,255,255,0.08)",
-        background: "rgba(7,7,12,0.85)",
+        background: "rgba(251,248,243,0.92)",
         padding: "1.25rem",
         display: "flex",
         flexDirection: "column",

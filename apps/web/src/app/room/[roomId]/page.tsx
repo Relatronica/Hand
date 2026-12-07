@@ -2,11 +2,13 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { StudioBox } from "@/components/canvas/StudioBox";
-import { SharePanel } from "@/components/share/SharePanel";
-import { FeedPreview } from "@/components/social/FeedPreview";
-import { NavBar } from "@/components/layout/NavBar";
-import { RoomSidebar } from "@/components/rooms/RoomSidebar";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import LogoutIcon from "@mui/icons-material/Logout";
+import { AppShell } from "@/components/layout/AppShell";
 import { useRoomsStore } from "@/lib/rooms/store";
 import { getRoomSessionId, saveRoomSessionId, clearRoomSessionId } from "@/lib/rooms/session";
 import { API_BASE_URL } from "@/lib/api/base";
@@ -58,7 +60,7 @@ export default function RoomPage() {
       try {
         // Controlla se c'è già un sessionId salvato per questa stanza
         const existingSessionId = getRoomSessionId(currentRoomId);
-        
+
         const res = await fetch(`${API_BASE_URL}/api/rooms/${currentRoomId}/join`, {
           method: "POST",
           headers: {
@@ -98,7 +100,7 @@ export default function RoomPage() {
     if (currentRoomId) {
       checkRoom();
       enterRoom();
-      
+
       // Polling per aggiornare partecipanti
       interval = setInterval(() => {
         checkRoom();
@@ -117,127 +119,101 @@ export default function RoomPage() {
 
   if (roomExists === null) {
     return (
-      <main>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
-          <p className="status">Caricamento stanza...</p>
-        </div>
-      </main>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
+        <Typography variant="body2" color="text.secondary">
+          Caricamento stanza...
+        </Typography>
+      </Box>
     );
   }
 
   if (roomExists === false) {
     return (
-      <main>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100vh", gap: "1rem" }}>
-          <p style={{ fontSize: "1.2rem" }}>Stanza non trovata</p>
-          <p className="status">Questa stanza non esiste più o è scaduta</p>
-          <button
-            type="button"
-            onClick={() => router.push("/")}
-            style={{
-              padding: "0.75rem 1.5rem",
-              borderRadius: "8px",
-              border: "1px solid rgba(255,255,255,0.12)",
-              background: "rgba(244,241,236,0.12)",
-              color: "#f4f1ec",
-              cursor: "pointer"
-            }}
-          >
-            Torna alla home
-          </button>
-        </div>
-      </main>
+      <Stack
+        spacing={1.5}
+        sx={{
+          height: "100vh",
+          textAlign: "center",
+          px: 2,
+          alignItems: "center",
+          justifyContent: "center"
+        }}
+      >
+        <Typography variant="h5">Stanza non trovata</Typography>
+        <Typography variant="body2" color="text.secondary">
+          Questa stanza non esiste più o è scaduta
+        </Typography>
+        <Button variant="contained" color="inherit" onClick={() => router.push("/")}>
+          Torna alla home
+        </Button>
+      </Stack>
     );
   }
 
-  return (
-    <main>
-      <NavBar />
-      <div style={{ marginBottom: "0.5rem", padding: "0 0.5rem" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "0.5rem 1rem",
-            borderRadius: "12px",
-            border: "1px solid rgba(255,255,255,0.08)",
-            background: "rgba(8, 8, 12, 0.4)"
+  const header = (
+    <Stack
+      direction="row"
+      sx={{
+        px: 2,
+        py: 1,
+        borderRadius: 3,
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "action.hover",
+        justifyContent: "space-between",
+        alignItems: "center"
+      }}
+    >
+      <Box>
+        <Typography variant="overline" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
+          Stanza privata
+        </Typography>
+        <Typography variant="body2">
+          {participants} {participants === 1 ? "persona" : "persone"} nella stanza
+        </Typography>
+      </Box>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+        <Button
+          size="small"
+          variant="outlined"
+          color="inherit"
+          startIcon={<ContentCopyIcon fontSize="small" />}
+          onClick={() => {
+            navigator.clipboard.writeText(window.location.href);
           }}
         >
-          <div>
-            <p className="status" style={{ margin: 0, fontSize: "0.7rem" }}>
-              Stanza privata
-            </p>
-            <p style={{ margin: 0, fontSize: "0.85rem" }}>
-              {participants} {participants === 1 ? "persona" : "persone"} nella stanza
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(window.location.href);
-              }}
-              style={{
-                padding: "0.4rem 0.8rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: "transparent",
-                color: "#f4f1ec",
-                fontSize: "0.75rem",
-                cursor: "pointer"
-              }}
-            >
-              Copia link
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                // Esci dalla stanza prima di navigare
-                const currentSessionId = sessionIdRef.current || getRoomSessionId(roomId);
-                if (currentSessionId) {
-                  try {
-                    await fetch(`${API_BASE_URL}/api/rooms/${roomId}/leave`, {
-                      method: "POST",
-                      headers: {
-                        "Content-Type": "application/json"
-                      },
-                      body: JSON.stringify({ sessionId: currentSessionId })
-                    });
-                    clearRoomSessionId(roomId);
-                  } catch (error) {
-                    console.error("Error leaving room:", error);
-                  }
-                }
-                router.push("/");
-              }}
-              style={{
-                padding: "0.4rem 0.8rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: "transparent",
-                color: "#f4f1ec",
-                fontSize: "0.75rem",
-                cursor: "pointer"
-              }}
-            >
-              Esci
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="main-layout">
-        <RoomSidebar />
-        <div className="feed-center">
-          <FeedPreview />
-        </div>
-        <div className="studio-fixed">
-          <StudioBox />
-          <SharePanel />
-        </div>
-      </div>
-    </main>
+          Copia link
+        </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          color="inherit"
+          startIcon={<LogoutIcon fontSize="small" />}
+          onClick={async () => {
+            // Esci dalla stanza prima di navigare
+            const currentSessionId = sessionIdRef.current || getRoomSessionId(roomId);
+            if (currentSessionId) {
+              try {
+                await fetch(`${API_BASE_URL}/api/rooms/${roomId}/leave`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({ sessionId: currentSessionId })
+                });
+                clearRoomSessionId(roomId);
+              } catch (error) {
+                console.error("Error leaving room:", error);
+              }
+            }
+            router.push("/");
+          }}
+        >
+          Esci
+        </Button>
+      </Stack>
+    </Stack>
   );
-}
 
+  return <AppShell header={header} />;
+}

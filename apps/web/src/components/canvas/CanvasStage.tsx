@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Box from "@mui/material/Box";
 import {
   selectActiveStroke,
   selectStrokes,
@@ -9,10 +10,11 @@ import {
 import type { StrokePath, StrokePoint } from "@/lib/stroke/types";
 import { loadLocalSession, saveLocalSession } from "@/lib/stroke/persistence";
 
-const CANVAS_BG = "#050505";
+const CANVAS_BG = "#fbf8f3";
 
 export function CanvasStage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const strokes = useStrokeStore(selectStrokes);
   const activeStroke = useStrokeStore(selectActiveStroke);
   const startStroke = useStrokeStore((state) => state.startStroke);
@@ -28,11 +30,13 @@ export function CanvasStage() {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
+    if (rect.width === 0 || rect.height === 0) return;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.scale(dpr, dpr);
+    // setTransform (non scale) per evitare trasformazioni cumulative a ogni resize
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     redrawCanvas(ctx, strokes);
   }, [strokes]);
 
@@ -52,9 +56,12 @@ export function CanvasStage() {
   }, [isLoaded, strokes]);
 
   useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    return () => window.removeEventListener("resize", resizeCanvas);
+    const observer = new ResizeObserver(() => resizeCanvas());
+    observer.observe(wrapper);
+    return () => observer.disconnect();
   }, [resizeCanvas]);
 
   const handlePointer = useCallback(
@@ -87,41 +94,47 @@ export function CanvasStage() {
   );
 
   return (
-    <div
-      style={{
-        borderRadius: "16px",
-        border: "1px solid rgba(255,255,255,0.08)",
+    <Box
+      ref={wrapperRef}
+      sx={{
+        position: "absolute",
+        inset: 0,
         overflow: "hidden",
-        position: "relative",
-        background: CANVAS_BG
+        bgcolor: CANVAS_BG
       }}
     >
-      <canvas
+      <Box
+        component="canvas"
         ref={canvasRef}
-        style={{ width: "100%", height: 280, display: "block" }}
         onPointerDown={handlePointer}
         onPointerMove={handlePointer}
         onPointerUp={handlePointer}
         onPointerCancel={handlePointer}
+        sx={{ width: "100%", height: "100%", display: "block", touchAction: "none" }}
       />
       {activeStroke && (
-        <div
-          style={{
+        <Box
+          sx={{
             position: "absolute",
-            top: 12,
-            right: 16,
-            fontSize: "0.75rem",
-            opacity: 0.7,
-            padding: "0.3rem 0.6rem",
-            borderRadius: "8px",
-            background: "rgba(0,0,0,0.5)",
-            backdropFilter: "blur(4px)"
+            top: 14,
+            left: 16,
+            fontSize: "0.72rem",
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            px: 1,
+            py: 0.4,
+            borderRadius: 999,
+            border: "1px solid",
+            borderColor: "divider",
+            bgcolor: "rgba(251,248,243,0.86)",
+            backdropFilter: "blur(10px)",
+            pointerEvents: "none"
           }}
         >
-          Registrazione...
-        </div>
+          Registrazione…
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }
 
@@ -182,4 +195,3 @@ function drawSegment(
   ctx.lineTo(point.x, point.y);
   ctx.stroke();
 }
-

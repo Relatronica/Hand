@@ -1,6 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
+import SendIcon from "@mui/icons-material/Send";
 import {
   selectSessionMeta,
   selectStrokes,
@@ -11,7 +16,6 @@ import { mockSignPayload } from "@/lib/stroke/signature";
 import { sendSession } from "@/lib/api/client";
 import { useFeedStore } from "@/lib/feed/store";
 import { API_BASE_URL } from "@/lib/api/base";
-import { chatConversations } from "@/lib/content";
 import { useRoom } from "@/lib/room/useRoom";
 import { getUserProfile } from "@/lib/user/profile";
 import { getClientId } from "@/lib/user/id";
@@ -22,7 +26,11 @@ type ShareState =
   | { status: "sent"; response: unknown }
   | { status: "error"; message: string };
 
-export function SharePanel() {
+type SharePanelProps = {
+  onSent?: () => void;
+};
+
+export function SharePanel({ onSent }: SharePanelProps) {
   const strokes = useStrokeStore(selectStrokes);
   const { sessionStartedAt } = useStrokeStore(selectSessionMeta);
   const resetSession = useStrokeStore((state) => state.resetSession);
@@ -63,7 +71,7 @@ export function SharePanel() {
         createdAt: Date.now(),
         targetConversationId: selectedConversationId
       };
-      
+
       // Se siamo in una stanza, invia anche alla stanza
       if (roomId) {
         try {
@@ -78,27 +86,16 @@ export function SharePanel() {
           console.error("Error sending to room:", error);
         }
       }
-      
-      addFeedItem(feedItem);
 
-      // Aggiorna lastSnippet della conversazione se selezionata
-      if (selectedConversationId) {
-        const conversations = useFeedStore.getState().conversations;
-        const allConversations = [...conversations, ...chatConversations];
-        const conv = allConversations.find((c) => c.id === selectedConversationId);
-        if (conv) {
-          const now = new Date();
-          const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
-          // La conversazione viene aggiornata visivamente quando il feed si aggiorna
-        }
-      }
+      addFeedItem(feedItem);
 
       resetSession();
       setShareState({ status: "sent", response });
-      
+
       setTimeout(() => {
         setShareState({ status: "idle" });
-      }, 2000);
+        onSent?.();
+      }, 900);
     } catch (error) {
       setShareState({
         status: "error",
@@ -108,65 +105,49 @@ export function SharePanel() {
     }
   };
 
+  const caption =
+    shareState.status === "error"
+      ? { text: shareState.message, color: "error" as const }
+      : shareState.status === "idle" && !strokes.length
+        ? { text: "Disegna per abilitare", color: "text.secondary" as const }
+        : roomId
+          ? { text: "→ Stanza privata", color: "text.secondary" as const }
+          : selectedConversationId
+            ? { text: "→ Conversazione selezionata", color: "text.secondary" as const }
+            : null;
+
   return (
-    <div className="card" style={{ padding: "1rem" }}>
-      <h3 style={{ marginTop: 0, marginBottom: "0.75rem", fontSize: "1rem" }}>
-        Invia disegno
-      </h3>
-      <button
-        type="button"
+    <Stack sx={{ alignItems: "flex-end" }}>
+      <Button
+        variant="contained"
+        color="primary"
         onClick={handleSend}
         disabled={shareState.status === "sending" || !strokes.length}
-        style={{
-          ...buttonStyle,
-          background:
-            shareState.status === "sending" || !strokes.length
-              ? "rgba(255,255,255,0.02)"
-              : "rgba(244,241,236,0.12)",
-          fontWeight: 600,
-          fontSize: "0.9rem",
-          padding: "0.75rem"
-        }}
+        startIcon={
+          shareState.status === "sent" ? <CheckCircleOutlinedIcon /> : <SendIcon />
+        }
+        sx={{ boxShadow: "0 10px 24px rgba(184,92,56,0.28)" }}
       >
         {shareState.status === "sending"
-          ? "Invio..."
+          ? "Invio…"
           : shareState.status === "sent"
-            ? "✓ Inviato!"
+            ? "Inviato!"
             : "Invia nel feed"}
-      </button>
-
-      {shareState.status === "error" && (
-        <p style={{ color: "#f14668", marginTop: "0.5rem", fontSize: "0.8rem", marginBottom: 0 }}>
-          {shareState.message}
-        </p>
+      </Button>
+      {caption && (
+        <Typography
+          variant="caption"
+          color={caption.color}
+          sx={{
+            mt: 0.5,
+            px: 1,
+            textAlign: "right",
+            textShadow: "0 1px 6px rgba(251,248,243,0.9)"
+          }}
+        >
+          {caption.text}
+        </Typography>
       )}
-
-      {!strokes.length && shareState.status === "idle" && (
-        <p style={{ marginTop: "0.5rem", opacity: 0.5, fontSize: "0.75rem", marginBottom: 0 }}>
-          Disegna per abilitare
-        </p>
-      )}
-
-      {roomId && shareState.status === "idle" && strokes.length > 0 && (
-        <p style={{ marginTop: "0.5rem", opacity: 0.6, fontSize: "0.75rem", marginBottom: 0 }}>
-          → Stanza privata
-        </p>
-      )}
-      {selectedConversationId && !roomId && shareState.status === "idle" && strokes.length > 0 && (
-        <p style={{ marginTop: "0.5rem", opacity: 0.6, fontSize: "0.75rem", marginBottom: 0 }}>
-          → Conversazione selezionata
-        </p>
-      )}
-    </div>
+    </Stack>
   );
 }
-
-const buttonStyle: React.CSSProperties = {
-  width: "100%",
-  borderRadius: "12px",
-  border: "1px solid rgba(255,255,255,0.12)",
-  color: "#f4f1ec",
-  cursor: "pointer",
-  transition: "all 0.2s"
-};
-

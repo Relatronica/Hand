@@ -2,6 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import ButtonBase from "@mui/material/ButtonBase";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import AddIcon from "@mui/icons-material/Add";
 import { useRoomsStore } from "@/lib/rooms/store";
 import { CreateRoomModal } from "./CreateRoomModal";
 import { StrokePreview } from "../social/StrokePreview";
@@ -65,136 +71,131 @@ export function RoomSidebar() {
 
   return (
     <>
-      <aside
-        style={{
-          borderRadius: 20,
-          border: "1px solid rgba(255,255,255,0.08)",
-          background: "rgba(6,6,10,0.8)",
+      <Box
+        component="aside"
+        sx={{
+          borderRadius: 3,
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
           display: "flex",
           flexDirection: "column",
           height: "100%",
           overflow: "hidden"
         }}
       >
-        <div
-          style={{
-            padding: "1rem 1.25rem",
-            borderBottom: "1px solid rgba(255,255,255,0.06)",
-            display: "flex",
+        <Stack
+          direction="row"
+          sx={{
+            px: 2,
+            py: 1.5,
+            borderBottom: "1px solid",
+            borderColor: "divider",
             justifyContent: "space-between",
             alignItems: "center"
           }}
         >
-          <div>
-            <p className="status" style={{ margin: 0 }}>
+          <Box>
+            <Typography variant="overline" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
               Stanze
-            </p>
-            <p style={{ margin: 0, fontWeight: 600 }}>Spazi temporanei</p>
-          </div>
-          <button
-            type="button"
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              Spazi temporanei
+            </Typography>
+          </Box>
+          <Button
+            size="small"
+            variant="outlined"
+            color="inherit"
+            startIcon={<AddIcon fontSize="small" />}
             onClick={() => setShowCreateModal(true)}
-            style={{
-              padding: "0.35rem 0.6rem",
-              borderRadius: "8px",
-              border: "1px solid rgba(255,255,255,0.12)",
-              background: "rgba(244,241,236,0.08)",
-              color: "#f4f1ec",
-              fontSize: "0.75rem",
-              cursor: "pointer"
-            }}
           >
-            + Nuova
-          </button>
-        </div>
-        <div style={{ padding: "0.75rem 0", flex: 1, overflowY: "auto", minHeight: 0 }}>
+            Nuova
+          </Button>
+        </Stack>
+
+        <Box sx={{ py: 1, flex: 1, overflowY: "auto", minHeight: 0 }}>
           {rooms.length === 0 ? (
-            <div
-              style={{
-                padding: "2rem 1.25rem",
-                textAlign: "center",
-                opacity: 0.6
-              }}
-            >
-              <p style={{ margin: 0, fontSize: "0.85rem" }}>
+            <Box sx={{ px: 2, py: 4, textAlign: "center" }}>
+              <Typography variant="body2" color="text.secondary">
                 Nessuna stanza attiva
-              </p>
-              <p style={{ margin: "0.5rem 0 0", fontSize: "0.75rem" }}>
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
                 Crea una stanza per iniziare
-              </p>
-            </div>
+              </Typography>
+            </Box>
           ) : (
-            rooms.map((room) => (
-              <div
-                key={room.id}
-                style={{
-                  padding: "0.85rem 1.25rem",
-                  borderLeft: selectedRoomId === room.id
-                    ? `3px solid ${room.color || "#f14668"}`
-                    : "3px solid transparent",
-                  cursor: "pointer",
-                  background: selectedRoomId === room.id ? "rgba(255,255,255,0.04)" : "transparent",
-                  borderRadius: selectedRoomId === room.id ? "0 20px 20px 0" : 0,
-                  transition: "all 0.2s"
-                }}
-                onClick={() => handleRoomClick(room.id)}
-              >
-                <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-                  {room.icon && Array.isArray(room.icon) && room.icon.length > 0 ? (
-                    <div style={{ flexShrink: 0 }}>
-                      <StrokePreview
-                        strokes={room.icon as StrokePayload[]}
-                        width={36}
-                        height={36}
-                      />
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: "8px",
-                        background: room.color || "#f14668",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "1.2rem"
-                      }}
-                    >
-                      {room.name?.[0]?.toUpperCase() || "?"}
-                    </div>
-                  )}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 500 }}>
-                      {room.name || "Senza nome"}
-                    </p>
-                    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginTop: "0.2rem" }}>
-                      <span className="status" style={{ fontSize: "0.65rem" }}>
-                        {room.participants} {room.participants === 1 ? "persona" : "persone"}
-                      </span>
-                      {room.feedItemsCount > 0 && (
-                        <>
-                          <span style={{ opacity: 0.3 }}>·</span>
-                          <span className="status" style={{ fontSize: "0.65rem" }}>
-                            {room.feedItemsCount} post
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))
+            rooms.map((room) => {
+              const active = selectedRoomId === room.id;
+              return (
+                <ButtonBase
+                  key={room.id}
+                  onClick={() => handleRoomClick(room.id)}
+                  sx={{
+                    width: "100%",
+                    textAlign: "left",
+                    px: 2,
+                    py: 1.25,
+                    justifyContent: "flex-start",
+                    borderLeft: "3px solid",
+                    borderColor: active ? room.color || "primary.main" : "transparent",
+                    bgcolor: active ? "action.hover" : "transparent",
+                    borderRadius: active ? "0 12px 12px 0" : 0,
+                    transition: "all .2s"
+                  }}
+                >
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", width: "100%" }}>
+                    {room.icon && Array.isArray(room.icon) && room.icon.length > 0 ? (
+                      <Box sx={{ flexShrink: 0 }}>
+                        <StrokePreview strokes={room.icon as StrokePayload[]} width={36} height={36} />
+                      </Box>
+                    ) : (
+                      <Box
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 2,
+                          bgcolor: room.color || "primary.main",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "1.2rem",
+                          flexShrink: 0
+                        }}
+                      >
+                        {room.name?.[0]?.toUpperCase() || "?"}
+                      </Box>
+                    )}
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
+                        {room.name || "Senza nome"}
+                      </Typography>
+                      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", mt: 0.25 }}>
+                        <Typography variant="caption" color="text.secondary">
+                          {room.participants} {room.participants === 1 ? "persona" : "persone"}
+                        </Typography>
+                        {room.feedItemsCount > 0 && (
+                          <>
+                            <Typography variant="caption" color="text.secondary" sx={{ opacity: 0.4 }}>
+                              ·
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {room.feedItemsCount} post
+                            </Typography>
+                          </>
+                        )}
+                      </Stack>
+                    </Box>
+                  </Stack>
+                </ButtonBase>
+              );
+            })
           )}
-        </div>
-      </aside>
+        </Box>
+      </Box>
       {showCreateModal && (
-        <CreateRoomModal
-          onClose={() => setShowCreateModal(false)}
-          onCreate={handleCreateRoom}
-        />
+        <CreateRoomModal onClose={() => setShowCreateModal(false)} onCreate={handleCreateRoom} />
       )}
     </>
   );
 }
-

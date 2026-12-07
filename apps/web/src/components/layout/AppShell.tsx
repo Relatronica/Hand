@@ -1,0 +1,64 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import { SideNav, type ShellView } from "./SideNav";
+import { ComposeBox } from "@/components/social/ComposeBox";
+import { FeedPreview } from "@/components/social/FeedPreview";
+import { CanvasOverlay } from "@/components/social/CanvasOverlay";
+import { ReflectionPrompt } from "@/components/social/ReflectionPrompt";
+import { WeeklyTheme } from "@/components/social/WeeklyTheme";
+import { TrustCard } from "@/components/social/TrustCard";
+import { EsploraView } from "@/components/social/views/EsploraView";
+import { TaccuinoView } from "@/components/social/views/TaccuinoView";
+import { RiflessioniView } from "@/components/social/views/RiflessioniView";
+
+type AppShellProps = {
+  header?: ReactNode;
+};
+
+export function AppShell({ header }: AppShellProps) {
+  const [view, setView] = useState<ShellView>("home");
+  const [canvasOpen, setCanvasOpen] = useState(false);
+
+  const openCanvas = () => setCanvasOpen(true);
+
+  return (
+    <Box sx={{ maxWidth: 1180, mx: "auto", px: { xs: 2, md: 3 }, py: 2, pb: 6 }}>
+      {header}
+
+      <Box
+        sx={{
+          display: "grid",
+          gap: { xs: 3, md: 3.5 },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "200px minmax(0, 1fr) 300px" },
+          alignItems: "start",
+          mt: header ? 1.5 : 0
+        }}
+      >
+        <SideNav active={view} onNavigate={setView} onCompose={openCanvas} />
+
+        <Box sx={{ minWidth: 0 }}>
+          {view === "home" && (
+            <Stack spacing={2.5}>
+              <ComposeBox onCompose={openCanvas} />
+              <FeedPreview />
+            </Stack>
+          )}
+          {view === "esplora" && <EsploraView />}
+          {view === "taccuino" && <TaccuinoView onCompose={openCanvas} />}
+          {view === "riflessioni" && <RiflessioniView />}
+        </Box>
+
+        <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", gap: 2.5 }}>
+          <ReflectionPrompt onCompose={openCanvas} />
+          <WeeklyTheme />
+          <TrustCard />
+        </Box>
+      </Box>
+
+      <CanvasOverlay open={canvasOpen} onClose={() => setCanvasOpen(false)} />
+    </Box>
+  );
+}

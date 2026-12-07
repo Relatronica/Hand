@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v14-appRouter";
+import { AppThemeProvider } from "@/components/providers/AppThemeProvider";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingProvider";
 
 export const metadata: Metadata = {
-  title: "Hand Studio",
+  title: "Lineografo",
   description:
-    "Social sperimentale dove ogni contenuto nasce da un gesto reale. Frontend MVP workflow.",
-  keywords: ["handwriting", "canvas", "social", "human-crafted"],
-  authors: [{ name: "Hand Lab" }],
+    "Un'infrastruttura per il gesto umano: ogni segno nasce da una mano, con il suo tempo, i suoi errori e la sua fatica.",
+  keywords: ["lineografo", "gesto", "disegno", "canvas", "fatto a mano"],
+  authors: [{ name: "Lineografo" }],
   openGraph: {
-    title: "Hand Studio",
-    description: "Prototipo frontend per il social 100% umano."
+    title: "Lineografo",
+    description: "La linea è la prova: disegnare tra umani, con regole chiare e verificabili."
   }
 };
 
@@ -22,9 +24,12 @@ export default function RootLayout({
   return (
     <html lang="it">
       <body>
-        <OnboardingProvider>{children}</OnboardingProvider>
+        <AppRouterCacheProvider options={{ key: "mui" }}>
+          <AppThemeProvider>
+            <OnboardingProvider>{children}</OnboardingProvider>
+          </AppThemeProvider>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );
 }
-

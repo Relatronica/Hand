@@ -1,19 +1,38 @@
 "use client";
 
-import { useCallback } from "react";
+import type { ReactNode } from "react";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import Divider from "@mui/material/Divider";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
+import Slider from "@mui/material/Slider";
+import Stack from "@mui/material/Stack";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Tooltip from "@mui/material/Tooltip";
+import BrushOutlinedIcon from "@mui/icons-material/BrushOutlined";
+import DrawOutlinedIcon from "@mui/icons-material/DrawOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import { CanvasStage } from "./CanvasStage";
+import { SharePanel } from "@/components/share/SharePanel";
 import { useStrokeStore } from "@/lib/stroke/store";
 import type { ToolType } from "@/lib/stroke/types";
 
-const tools: { id: ToolType; label: string }[] = [
-  { id: "pen", label: "Penna" },
-  { id: "marker", label: "Marker" },
-  { id: "pencil", label: "Matita" }
+const tools: { id: ToolType; label: string; icon: ReactNode }[] = [
+  { id: "pen", label: "Penna", icon: <DrawOutlinedIcon fontSize="small" /> },
+  { id: "marker", label: "Marker", icon: <BrushOutlinedIcon fontSize="small" /> },
+  { id: "pencil", label: "Matita", icon: <EditOutlinedIcon fontSize="small" /> }
 ];
 
-const palette = ["#f4f1ec", "#f58a07", "#f14668", "#7dd3fc", "#a8ee90"];
+const palette = ["#1c1917", "#c98a2b", "#b85c38", "#2f6f7c", "#5a8c5a"];
 
-export function StudioBox() {
+type StudioBoxProps = {
+  onSent?: () => void;
+};
+
+export function StudioBox({ onSent }: StudioBoxProps) {
   const tool = useStrokeStore((state) => state.tool);
   const color = useStrokeStore((state) => state.color);
   const width = useStrokeStore((state) => state.width);
@@ -22,103 +41,129 @@ export function StudioBox() {
   const setWidth = useStrokeStore((state) => state.setWidth);
   const resetSession = useStrokeStore((state) => state.resetSession);
 
-  const handleWidth = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setWidth(Number(event.target.value));
-    },
-    [setWidth]
-  );
-
   return (
-    <div className="card" style={{ padding: "1rem" }}>
-      <div style={{ marginBottom: "0.75rem" }}>
-        <h3 style={{ marginBottom: "0.75rem", marginTop: 0, fontSize: "1rem" }}>Studio</h3>
-        
-        <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.6rem", flexWrap: "wrap" }}>
-          {tools.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTool(item.id)}
-              style={{
-              padding: "0.35rem 0.6rem",
-              borderRadius: "8px",
-              border:
-                tool === item.id
-                  ? "1px solid rgba(244,241,236,0.8)"
-                  : "1px solid rgba(255,255,255,0.08)",
-              background:
-                tool === item.id
-                  ? "rgba(244,241,236,0.08)"
-                  : "rgba(255,255,255,0.02)",
-              color: "#f4f1ec",
-              fontSize: "0.75rem",
-              cursor: "pointer"
+    <Card
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        p: 0,
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <Box sx={{ position: "relative", flex: 1, minHeight: 0 }}>
+        <CanvasStage />
+
+        <Box
+          sx={{
+            position: "absolute",
+            top: 12,
+            right: 12,
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 1
+          }}
+        >
+          <Tooltip title="Azzera il disegno">
+            <IconButton
+              size="small"
+              onClick={resetSession}
+              aria-label="Azzera il disegno"
+              sx={{
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: "rgba(251,248,243,0.86)",
+                backdropFilter: "blur(10px)"
               }}
             >
-              {item.label}
-            </button>
-          ))}
-        </div>
+              <RestartAltIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <SharePanel onSent={onSent} />
+        </Box>
 
-        <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", marginBottom: "0.6rem" }}>
-          {palette.map((swatch) => (
-            <button
-              key={swatch}
-              type="button"
-              onClick={() => setColor(swatch)}
-              aria-label={`Color ${swatch}`}
-              style={{
-                width: 26,
-                height: 26,
-                borderRadius: "50%",
-                border:
-                  color === swatch
-                    ? "2px solid rgba(244,241,236,0.9)"
-                    : "2px solid rgba(255,255,255,0.08)",
-                background: swatch,
-                cursor: "pointer"
-              }}
-            />
-          ))}
-          <div style={{ flex: 1, marginLeft: "0.4rem" }}>
-            <p className="status" style={{ margin: "0 0 0.15rem", fontSize: "0.65rem" }}>
-              {width.toFixed(1)}px
-            </p>
-            <input
-              type="range"
+        <Paper
+          elevation={0}
+          sx={{
+            position: "absolute",
+            bottom: 16,
+            left: "50%",
+            transform: "translateX(-50%)",
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            px: 1.25,
+            py: 0.75,
+            maxWidth: "calc(100% - 24px)",
+            borderRadius: 999,
+            border: "1px solid",
+            borderColor: "divider",
+            bgcolor: "rgba(251,248,243,0.92)",
+            backdropFilter: "blur(18px)"
+          }}
+        >
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={tool}
+            onChange={(_, value: ToolType | null) => value && setTool(value)}
+            aria-label="Strumento"
+            sx={{ borderRadius: 999 }}
+          >
+            {tools.map((item) => (
+              <ToggleButton
+                key={item.id}
+                value={item.id}
+                aria-label={item.label}
+                title={item.label}
+                sx={{ border: 0, borderRadius: 999, px: 1 }}
+              >
+                {item.icon}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+
+          <Divider orientation="vertical" flexItem sx={{ my: 0.75 }} />
+
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", px: 0.5 }}>
+            {palette.map((swatch) => (
+              <Box
+                key={swatch}
+                component="button"
+                type="button"
+                onClick={() => setColor(swatch)}
+                aria-label={`Colore ${swatch}`}
+                sx={{
+                  width: 22,
+                  height: 22,
+                  p: 0,
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                  bgcolor: swatch,
+                  border: "2px solid",
+                  borderColor: color === swatch ? "text.primary" : "transparent"
+                }}
+              />
+            ))}
+          </Stack>
+
+          <Divider orientation="vertical" flexItem sx={{ my: 0.75 }} />
+
+          <Box sx={{ width: 96, px: 0.5 }}>
+            <Slider
+              size="small"
               min={0.8}
               max={8}
               step={0.2}
               value={width}
-              onChange={handleWidth}
-              style={{ width: "100%" }}
+              onChange={(_, value) => setWidth(value as number)}
+              aria-label="Spessore tratto"
             />
-          </div>
-        </div>
-      </div>
-
-      <CanvasStage />
-
-      <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}>
-        <button
-          type="button"
-          onClick={resetSession}
-          style={{
-            flex: 1,
-            padding: "0.5rem",
-            borderRadius: "8px",
-            border: "1px solid rgba(255,255,255,0.12)",
-            background: "transparent",
-            color: "#f4f1ec",
-            fontSize: "0.8rem",
-            cursor: "pointer"
-          }}
-        >
-          Reset
-        </button>
-      </div>
-    </div>
+          </Box>
+        </Paper>
+      </Box>
+    </Card>
   );
 }
-

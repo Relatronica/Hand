@@ -51,7 +51,7 @@ export function ChatSidebar() {
       style={{
         borderRadius: 20,
         border: "1px solid rgba(255,255,255,0.08)",
-        background: "rgba(6,6,10,0.8)",
+        background: "rgba(251,248,243,0.9)",
         display: "flex",
         flexDirection: "column",
         height: "100%",

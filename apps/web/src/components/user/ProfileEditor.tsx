@@ -1,6 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import ButtonBase from "@mui/material/ButtonBase";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { availableAvatars } from "@/lib/user/avatars";
 import { getUserProfile, saveUserProfile, type UserProfile } from "@/lib/user/profile";
 
@@ -23,173 +31,87 @@ export function ProfileEditor({ onClose, onSave }: ProfileEditorProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 2) return;
-    
+
     const profile: UserProfile = {
       name: name.trim(),
       avatar: selectedAvatar
     };
-    
+
     saveUserProfile(profile);
     onSave(profile);
     onClose();
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.95)",
-        backdropFilter: "blur(12px)",
-        zIndex: 3000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2rem"
-      }}
-      onClick={onClose}
-    >
-      <div
-        className="card"
-        style={{
-          maxWidth: 500,
-          width: "100%",
-          padding: "2rem"
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div style={{ marginBottom: "2rem", textAlign: "center" }}>
-          <h2 style={{ marginTop: 0, marginBottom: "0.5rem" }}>Modifica profilo</h2>
-          <p style={{ opacity: 0.8, margin: 0 }}>
+    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogContent sx={{ p: 3 }}>
+        <Box sx={{ mb: 3, textAlign: "center" }}>
+          <Typography variant="h6" gutterBottom>
+            Modifica profilo
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
             Cambia il tuo nome e avatar
-          </p>
-        </div>
+          </Typography>
+        </Box>
 
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label
-              htmlFor="name-edit"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontSize: "0.9rem",
-                opacity: 0.9
-              }}
-            >
-              Nome
-            </label>
-            <input
-              id="name-edit"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Il tuo nome"
-              autoFocus
-              minLength={2}
-              maxLength={20}
-              required
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: "rgba(255,255,255,0.05)",
-                color: "#f4f1ec",
-                fontSize: "1rem"
-              }}
-            />
-          </div>
+        <Box component="form" onSubmit={handleSubmit}>
+          <TextField
+            id="name-edit"
+            label="Nome"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Il tuo nome"
+            autoFocus
+            fullWidth
+            required
+            slotProps={{ htmlInput: { minLength: 2, maxLength: 20 } }}
+            sx={{ mb: 3 }}
+          />
 
-          <div style={{ marginBottom: "2rem" }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "0.75rem",
-                fontSize: "0.9rem",
-                opacity: 0.9
-              }}
-            >
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="body2" sx={{ mb: 1.5 }}>
               Avatar
-            </label>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(8, 1fr)",
-                gap: "0.5rem"
-              }}
-            >
-              {availableAvatars.map((avatar) => (
-                <button
-                  key={avatar}
-                  type="button"
-                  onClick={() => setSelectedAvatar(avatar)}
-                  style={{
-                    width: "100%",
-                    aspectRatio: "1",
-                    borderRadius: "12px",
-                    border:
-                      selectedAvatar === avatar
-                        ? "2px solid rgba(244,241,236,0.9)"
-                        : "2px solid rgba(255,255,255,0.08)",
-                    background:
-                      selectedAvatar === avatar
-                        ? "rgba(244,241,236,0.12)"
-                        : "rgba(255,255,255,0.03)",
-                    fontSize: "1.5rem",
-                    cursor: "pointer",
-                    transition: "all 0.2s",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center"
-                  }}
-                >
-                  {avatar}
-                </button>
-              ))}
-            </div>
-          </div>
+            </Typography>
+            <Box sx={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 0.75 }}>
+              {availableAvatars.map((avatar) => {
+                const selected = selectedAvatar === avatar;
+                return (
+                  <ButtonBase
+                    key={avatar}
+                    onClick={() => setSelectedAvatar(avatar)}
+                    sx={{
+                      aspectRatio: "1",
+                      borderRadius: 2,
+                      fontSize: "1.5rem",
+                      border: "2px solid",
+                      borderColor: selected ? "text.primary" : "divider",
+                      bgcolor: selected ? "action.selected" : "action.hover",
+                      transition: "all .2s"
+                    }}
+                  >
+                    {avatar}
+                  </ButtonBase>
+                );
+              })}
+            </Box>
+          </Box>
 
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <button
-              type="button"
-              onClick={onClose}
-              style={{
-                flex: 1,
-                padding: "0.75rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: "transparent",
-                color: "#f4f1ec",
-                fontSize: "1rem",
-                cursor: "pointer"
-              }}
-            >
+          <Stack direction="row" spacing={1}>
+            <Button fullWidth variant="text" color="inherit" onClick={onClose}>
               Annulla
-            </button>
-            <button
+            </Button>
+            <Button
+              fullWidth
               type="submit"
+              variant="contained"
+              color="inherit"
               disabled={name.trim().length < 2}
-              style={{
-                flex: 1,
-                padding: "0.75rem",
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background:
-                  name.trim().length >= 2
-                    ? "rgba(244,241,236,0.12)"
-                    : "rgba(255,255,255,0.02)",
-                color: "#f4f1ec",
-                fontSize: "1rem",
-                cursor: name.trim().length >= 2 ? "pointer" : "not-allowed",
-                fontWeight: 600
-              }}
             >
               Salva
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </Button>
+          </Stack>
+        </Box>
+      </DialogContent>
+    </Dialog>
   );
 }
-

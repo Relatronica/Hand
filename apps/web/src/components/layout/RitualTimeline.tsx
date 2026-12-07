@@ -1,18 +1,30 @@
 "use client";
 
+import { Box, Card, CardContent, Chip, Typography } from "@mui/material";
 import { ritualSteps } from "@/lib/content";
 
 export function RitualTimeline() {
   return (
-    <section className="timeline">
+    <Box
+      sx={{
+        display: "grid",
+        gap: 2,
+        gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }
+      }}
+    >
       {ritualSteps.map((step, index) => (
-        <div className="timeline-step" key={step.title}>
-          <p className="status">Step {index + 1}</p>
-          <h3 style={{ marginBottom: "0.4rem" }}>{step.title}</h3>
-          <p style={{ margin: 0, fontSize: "0.95rem" }}>{step.description}</p>
-        </div>
+        <Card key={step.title} sx={{ height: "100%" }}>
+          <CardContent sx={{ p: 2.5 }}>
+            <Chip label={`Passo ${index + 1}`} size="small" variant="outlined" sx={{ mb: 1.5 }} />
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              {step.title}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              {step.description}
+            </Typography>
+          </CardContent>
+        </Card>
       ))}
-    </section>
+    </Box>
   );
 }
-
