@@ -162,6 +162,8 @@ export default function RoomPage() {
 
   const roomColor = room?.color || "#1c1917";
   const roomInitial = room?.name?.[0]?.toUpperCase() || "?";
+  const onColor = "#ffffff";
+  const onColorMuted = "rgba(255,255,255,0.82)";
 
   const header = (
     <Stack
@@ -173,12 +175,9 @@ export default function RoomPage() {
         px: 2,
         py: 1.25,
         borderRadius: 3,
-        border: "1px solid",
-        borderColor: "divider",
-        borderLeft: "5px solid",
-        borderLeftColor: roomColor,
-        bgcolor: "background.paper",
-        boxShadow: "0 8px 20px rgba(28,25,23,0.07)",
+        bgcolor: roomColor,
+        color: onColor,
+        boxShadow: "0 10px 24px rgba(28,25,23,0.18)",
         justifyContent: "space-between",
         alignItems: "center",
         gap: 2
@@ -196,8 +195,8 @@ export default function RoomPage() {
               height: 44,
               flexShrink: 0,
               borderRadius: 2,
-              bgcolor: roomColor,
-              color: "#fff",
+              bgcolor: onColor,
+              color: roomColor,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -211,14 +210,18 @@ export default function RoomPage() {
         <Box sx={{ minWidth: 0 }}>
           <Typography
             variant="overline"
-            sx={{ display: "block", lineHeight: 1.2, color: roomColor, fontWeight: 700 }}
+            sx={{ display: "block", lineHeight: 1.2, color: onColorMuted, fontWeight: 700 }}
           >
             Stanza condivisa
           </Typography>
-          <Typography variant="subtitle1" noWrap sx={{ fontWeight: 700, lineHeight: 1.25 }}>
+          <Typography
+            variant="subtitle1"
+            noWrap
+            sx={{ fontWeight: 700, lineHeight: 1.25, color: onColor }}
+          >
             {room?.name || "Senza nome"}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: onColorMuted }}>
             {participants} {participants === 1 ? "persona dentro" : "persone dentro"} · tutto ciò che
             disegni resta qui
           </Typography>
@@ -232,6 +235,10 @@ export default function RoomPage() {
           startIcon={<ContentCopyIcon fontSize="small" />}
           onClick={() => {
             navigator.clipboard.writeText(window.location.href);
+          }}
+          sx={{
+            borderColor: "rgba(255,255,255,0.55)",
+            "&:hover": { borderColor: onColor, bgcolor: "rgba(255,255,255,0.12)" }
           }}
         >
           Copia link
@@ -259,6 +266,10 @@ export default function RoomPage() {
               }
             }
             router.push("/");
+          }}
+          sx={{
+            borderColor: "rgba(255,255,255,0.55)",
+            "&:hover": { borderColor: onColor, bgcolor: "rgba(255,255,255,0.12)" }
           }}
         >
           Esci
