@@ -19,9 +19,11 @@ import { PrivacyView } from "@/components/social/views/PrivacyView";
 
 type AppShellProps = {
   header?: ReactNode;
+  /** Stanza attiva: quando presente, il contenuto è il feed di quella stanza. */
+  room?: { name?: string } | null;
 };
 
-export function AppShell({ header }: AppShellProps) {
+export function AppShell({ header, room }: AppShellProps) {
   const [view, setView] = useState<ShellView>("home");
   const [canvasOpen, setCanvasOpen] = useState(false);
   const [canvasOrigin, setCanvasOrigin] = useState<"feed" | "reflection">("feed");
@@ -55,9 +57,9 @@ export function AppShell({ header }: AppShellProps) {
           {view === "home" && (
             <Stack spacing={2.5}>
               <Box sx={{ position: "sticky", top: 16, zIndex: 2 }}>
-                <ComposeBox onCompose={openCanvas} />
+                <ComposeBox onCompose={openCanvas} roomName={room?.name} />
               </Box>
-              <FeedPreview />
+              <FeedPreview roomName={room?.name} />
             </Stack>
           )}
           {view === "stanze" && <StanzeView />}
@@ -84,7 +86,12 @@ export function AppShell({ header }: AppShellProps) {
         </Box>
       </Box>
 
-      <CanvasOverlay open={canvasOpen} onClose={() => setCanvasOpen(false)} origin={canvasOrigin} />
+      <CanvasOverlay
+        open={canvasOpen}
+        onClose={() => setCanvasOpen(false)}
+        origin={canvasOrigin}
+        roomName={room?.name}
+      />
     </Box>
   );
 }

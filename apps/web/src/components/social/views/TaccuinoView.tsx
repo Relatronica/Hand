@@ -80,6 +80,27 @@ export function TaccuinoView({ onCompose }: TaccuinoViewProps) {
             const question = item.reflectionId ? questionById.get(item.reflectionId) : undefined;
             return (
               <Card key={item.id} sx={{ p: 2 }}>
+                {item.roomId && (
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{ alignItems: "center", mb: 1, flexWrap: "wrap", rowGap: 0.5 }}
+                  >
+                    <Chip
+                      label="Stanza"
+                      size="small"
+                      sx={{
+                        height: 20,
+                        bgcolor: "rgba(47,111,124,0.12)",
+                        color: "#2f6f7c",
+                        fontWeight: 600
+                      }}
+                    />
+                    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
+                      {item.roomName ? `Nato in «${item.roomName}»` : "Nato in una stanza"}
+                    </Typography>
+                  </Stack>
+                )}
                 {item.reflectionId && (
                   <Stack
                     direction="row"

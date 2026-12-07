@@ -48,13 +48,13 @@ const staticFeed: FeedPost[] = feedPreview.map((post) => ({
   hasPreview: true
 }));
 
-export function FeedPreview() {
+export function FeedPreview({ roomName }: { roomName?: string }) {
   const dynamicItems = useFeedStore((state) => state.items);
   const reactions = useFeedStore((state) => state.reactions);
   const addReaction = useFeedStore((state) => state.addReaction);
   const removeFeedItem = useFeedStore((state) => state.removeItem);
-  const setItems = useFeedStore((state) => state.setItems);
-  const setReactions = useFeedStore((state) => state.setReactions);
+  const upsertItems = useFeedStore((state) => state.upsertItems);
+  const upsertReactions = useFeedStore((state) => state.upsertReactions);
   const selectedConversationId = useFeedStore((state) => state.selectedConversationId);
   const [reactionDrawerPostId, setReactionDrawerPostId] = useState<string | null>(null);
   const [viewerStrokes, setViewerStrokes] = useState<StrokePayload[] | null>(null);
@@ -69,12 +69,17 @@ export function FeedPreview() {
         const res = await fetch(`${API_BASE_URL}/api/rooms/${roomId}/feed`);
         if (res.ok) {
           const data = await res.json();
-          const roomItems = (data.items || []) as typeof dynamicItems;
+          // I gesti della stanza restano taggati con la loro origine: così finiscono
+          // solo nel feed della stanza e nel taccuino di chi li ha disegnati.
+          const roomItems = ((data.items || []) as typeof dynamicItems).map((item) => ({
+            ...item,
+            roomId,
+            roomName
+          }));
           const roomReactions = (data.reactions || []) as typeof reactions;
 
-          // Aggiorna sempre (il confronto è troppo costoso e può causare problemi)
-          setItems(roomItems);
-          setReactions(roomReactions);
+          upsertItems(roomItems);
+          upsertReactions(roomReactions);
         }
       } catch (error) {
         console.error("Error syncing room feed:", error);
@@ -88,18 +93,22 @@ export function FeedPreview() {
     const interval = setInterval(syncRoomFeed, 2000);
 
     return () => clearInterval(interval);
-  }, [roomId, setItems, setReactions]);
+  }, [roomId, roomName, upsertItems, upsertReactions]);
 
-  const filteredItems = dynamicItems.filter((item) =>
-    selectedConversationId ? item.targetConversationId === selectedConversationId : !item.targetConversationId
-  );
+  const isRoomView = Boolean(roomId);
 
-  // Mostra solo items dinamici se una conversazione è selezionata, altrimenti mostra feedPreview se non ci sono items
-  const mergedFeed = selectedConversationId
-    ? filteredItems.map(toPreview)
-    : filteredItems.length
-      ? filteredItems.map(toPreview)
-      : staticFeed;
+  const visibleItems = dynamicItems.filter((item) => {
+    if (isRoomView) return item.roomId === roomId;
+    if (selectedConversationId) return item.targetConversationId === selectedConversationId;
+    // Feed generale: i gesti nati in una stanza restano nella stanza, non escono qui.
+    return !item.targetConversationId && !item.roomId;
+  });
+
+  // Mostra il feed della stanza, i messaggi della conversazione, o i gesti pubblici.
+  const mergedFeed =
+    !isRoomView && !selectedConversationId && visibleItems.length === 0
+      ? staticFeed
+      : visibleItems.map(toPreview);
 
   const conversations = useFeedStore((state) => state.conversations);
   const selectedConversation = selectedConversationId
@@ -159,11 +168,23 @@ export function FeedPreview() {
   return (
     <Box>
       <Box sx={{ mb: 2.5 }}>
-        <Typography variant="overline" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
-          Feed
+        <Typography
+          variant="overline"
+          sx={{
+            display: "block",
+            lineHeight: 1.2,
+            color: roomId ? "#b85c38" : "text.secondary",
+            fontWeight: roomId ? 700 : 400
+          }}
+        >
+          {roomId ? "Feed della stanza" : "Feed"}
         </Typography>
         <Typography variant="body2" sx={{ fontWeight: 600 }}>
-          {selectedConversation ? selectedConversation.title : "Disegni e messaggi della community"}
+          {selectedConversation
+            ? selectedConversation.title
+            : roomId
+              ? "Questi gesti restano tra chi è dentro la stanza"
+              : "Disegni e messaggi della community"}
         </Typography>
       </Box>
       <Stack spacing={2}>

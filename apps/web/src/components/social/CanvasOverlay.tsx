@@ -12,9 +12,11 @@ type CanvasOverlayProps = {
   open: boolean;
   onClose: () => void;
   origin?: "feed" | "reflection";
+  /** Nome della stanza attiva, inoltrato al pannello di condivisione. */
+  roomName?: string;
 };
 
-export function CanvasOverlay({ open, onClose, origin = "feed" }: CanvasOverlayProps) {
+export function CanvasOverlay({ open, onClose, origin = "feed", roomName }: CanvasOverlayProps) {
   return (
     <Dialog
       fullScreen
@@ -49,7 +51,7 @@ export function CanvasOverlay({ open, onClose, origin = "feed" }: CanvasOverlayP
         </Stack>
 
         <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
-          <StudioBox onSent={onClose} origin={origin} />
+          <StudioBox onSent={onClose} origin={origin} roomName={roomName} />
         </Box>
       </Box>
     </Dialog>

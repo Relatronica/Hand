@@ -14,6 +14,10 @@ interface FeedItem {
   targetConversationId?: string;
   /** Id della domanda collettiva a cui il gesto risponde, se è una risposta. */
   reflectionId?: string;
+  /** Id della stanza in cui il gesto è stato pubblicato, se è nato in una stanza. */
+  roomId?: string;
+  /** Nome leggibile della stanza, per il badge di provenienza. */
+  roomName?: string;
 }
 
 interface Reaction {
@@ -49,8 +53,10 @@ interface FeedActions {
   addReaction(reaction: Reaction): void;
   addConversation(conversation: Conversation): void;
   selectConversation(id?: string): void;
-  setItems(items: FeedItem[]): void;
-  setReactions(reactions: Reaction[]): void;
+  /** Inserisce o aggiorna item senza scartare quelli già presenti (es. feed di una stanza). */
+  upsertItems(items: FeedItem[]): void;
+  /** Inserisce o aggiorna reazioni senza scartare quelle già presenti. */
+  upsertReactions(reactions: Reaction[]): void;
   reset(): void;
 }
 
@@ -89,8 +95,18 @@ export const useFeedStore = create<FeedStore>()(
         conversations: [conversation, ...state.conversations]
       })),
     selectConversation: (id) => set(() => ({ selectedConversationId: id })),
-    setItems: (items) => set(() => ({ items })),
-    setReactions: (reactions) => set(() => ({ reactions })),
+    upsertItems: (incoming) =>
+      set((state) => {
+        const map = new Map(state.items.map((item) => [item.id, item]));
+        incoming.forEach((item) => map.set(item.id, item));
+        return { items: Array.from(map.values()).slice(-FEED_MAX_ITEMS) };
+      }),
+    upsertReactions: (incoming) =>
+      set((state) => {
+        const map = new Map(state.reactions.map((reaction) => [reaction.id, reaction]));
+        incoming.forEach((reaction) => map.set(reaction.id, reaction));
+        return { reactions: Array.from(map.values()) };
+      }),
     reset: () => set(() => ({ ...initialState }))
   }))
 );

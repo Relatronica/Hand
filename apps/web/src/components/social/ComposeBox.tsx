@@ -9,9 +9,11 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 type ComposeBoxProps = {
   onCompose: () => void;
+  /** Nome della stanza attiva: cambia il messaggio e chiarisce dove finisce il gesto. */
+  roomName?: string;
 };
 
-export function ComposeBox({ onCompose }: ComposeBoxProps) {
+export function ComposeBox({ onCompose, roomName }: ComposeBoxProps) {
   return (
     <Box
       sx={{
@@ -42,10 +44,12 @@ export function ComposeBox({ onCompose }: ComposeBoxProps) {
       </Box>
       <Stack sx={{ flex: 1, minWidth: 0 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
-          Cosa disegni oggi?
+          {roomName ? `Disegna in «${roomName}»` : "Cosa disegni oggi?"}
         </Typography>
         <Typography variant="caption" color="text.secondary">
-          Il tratto viene registrato mentre disegni. È così che si vede che è fatto a mano.
+          {roomName
+            ? "Il gesto entra nel feed della stanza: lo vedono solo le persone che sono dentro."
+            : "Il tratto viene registrato mentre disegni. È così che si vede che è fatto a mano."}
         </Typography>
       </Stack>
       <Button

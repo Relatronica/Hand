@@ -72,6 +72,9 @@ export async function roomsRoute(app: FastifyInstance) {
     }
     return reply.send({
       roomId: room.id,
+      name: room.name,
+      color: room.color,
+      icon: room.icon,
       createdAt: room.createdAt,
       participants: room.participants.size,
       feedItemsCount: room.feedItems.length,

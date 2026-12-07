@@ -31,9 +31,11 @@ const palette = ["#1c1917", "#c98a2b", "#b85c38", "#2f6f7c", "#5a8c5a"];
 type StudioBoxProps = {
   onSent?: () => void;
   origin?: "feed" | "reflection";
+  /** Nome della stanza attiva, inoltrato al pannello di condivisione. */
+  roomName?: string;
 };
 
-export function StudioBox({ onSent, origin = "feed" }: StudioBoxProps) {
+export function StudioBox({ onSent, origin = "feed", roomName }: StudioBoxProps) {
   const tool = useStrokeStore((state) => state.tool);
   const color = useStrokeStore((state) => state.color);
   const width = useStrokeStore((state) => state.width);
@@ -82,7 +84,7 @@ export function StudioBox({ onSent, origin = "feed" }: StudioBoxProps) {
               <RestartAltIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <SharePanel onSent={onSent} origin={origin} />
+          <SharePanel onSent={onSent} origin={origin} roomName={roomName} />
         </Box>
 
         <Paper

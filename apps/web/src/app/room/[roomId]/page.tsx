@@ -9,9 +9,17 @@ import Typography from "@mui/material/Typography";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { AppShell } from "@/components/layout/AppShell";
+import { StrokePreview } from "@/components/social/StrokePreview";
+import type { StrokePayload } from "@/lib/stroke/types";
 import { useRoomsStore } from "@/lib/rooms/store";
 import { getRoomSessionId, saveRoomSessionId, clearRoomSessionId } from "@/lib/rooms/session";
 import { API_BASE_URL } from "@/lib/api/base";
+
+type RoomIdentity = {
+  name?: string;
+  color?: string;
+  icon?: StrokePayload[];
+};
 
 export default function RoomPage() {
   const params = useParams();
@@ -19,6 +27,7 @@ export default function RoomPage() {
   const roomId = params.roomId as string;
   const selectRoom = useRoomsStore((state) => state.selectRoom);
   const [roomExists, setRoomExists] = useState<boolean | null>(null);
+  const [room, setRoom] = useState<RoomIdentity | null>(null);
   const [participants, setParticipants] = useState(0);
   const sessionIdRef = useRef<string | null>(null);
 
@@ -44,6 +53,7 @@ export default function RoomPage() {
         if (res.ok && mounted) {
           const data = await res.json();
           setRoomExists(true);
+          setRoom({ name: data.name, color: data.color, icon: data.icon });
           setParticipants(data.participants || 0);
         } else if (mounted) {
           setRoomExists(false);
@@ -150,29 +160,71 @@ export default function RoomPage() {
     );
   }
 
+  const roomColor = room?.color || "#1c1917";
+  const roomInitial = room?.name?.[0]?.toUpperCase() || "?";
+
   const header = (
     <Stack
       direction="row"
       sx={{
+        position: "sticky",
+        top: 0,
+        zIndex: 5,
         px: 2,
-        py: 1,
+        py: 1.25,
         borderRadius: 3,
         border: "1px solid",
         borderColor: "divider",
-        bgcolor: "action.hover",
+        borderLeft: "5px solid",
+        borderLeftColor: roomColor,
+        bgcolor: "background.paper",
+        boxShadow: "0 8px 20px rgba(28,25,23,0.07)",
         justifyContent: "space-between",
-        alignItems: "center"
+        alignItems: "center",
+        gap: 2
       }}
     >
-      <Box>
-        <Typography variant="overline" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
-          Stanza privata
-        </Typography>
-        <Typography variant="body2">
-          {participants} {participants === 1 ? "persona" : "persone"} nella stanza
-        </Typography>
-      </Box>
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
+        {room?.icon && room.icon.length > 0 ? (
+          <Box sx={{ flexShrink: 0 }}>
+            <StrokePreview strokes={room.icon} width={44} height={44} />
+          </Box>
+        ) : (
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              flexShrink: 0,
+              borderRadius: 2,
+              bgcolor: roomColor,
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "1.3rem",
+              fontWeight: 700
+            }}
+          >
+            {roomInitial}
+          </Box>
+        )}
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            variant="overline"
+            sx={{ display: "block", lineHeight: 1.2, color: roomColor, fontWeight: 700 }}
+          >
+            Stanza condivisa
+          </Typography>
+          <Typography variant="subtitle1" noWrap sx={{ fontWeight: 700, lineHeight: 1.25 }}>
+            {room?.name || "Senza nome"}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {participants} {participants === 1 ? "persona dentro" : "persone dentro"} · tutto ciò che
+            disegni resta qui
+          </Typography>
+        </Box>
+      </Stack>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
         <Button
           size="small"
           variant="outlined"
@@ -215,5 +267,5 @@ export default function RoomPage() {
     </Stack>
   );
 
-  return <AppShell header={header} />;
+  return <AppShell header={header} room={room} />;
 }

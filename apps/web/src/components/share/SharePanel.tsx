@@ -30,9 +30,11 @@ type ShareState =
 type SharePanelProps = {
   onSent?: () => void;
   origin?: "feed" | "reflection";
+  /** Nome della stanza attiva: usato per il badge di provenienza nel taccuino. */
+  roomName?: string;
 };
 
-export function SharePanel({ onSent, origin = "feed" }: SharePanelProps) {
+export function SharePanel({ onSent, origin = "feed", roomName }: SharePanelProps) {
   const strokes = useStrokeStore(selectStrokes);
   const { sessionStartedAt } = useStrokeStore(selectSessionMeta);
   const resetSession = useStrokeStore((state) => state.resetSession);
@@ -72,7 +74,9 @@ export function SharePanel({ onSent, origin = "feed" }: SharePanelProps) {
         payload: payload as never,
         createdAt: Date.now(),
         targetConversationId: selectedConversationId,
-        reflectionId: origin === "reflection" ? reflectionCurrent.id : undefined
+        reflectionId: origin === "reflection" ? reflectionCurrent.id : undefined,
+        roomId: roomId ?? undefined,
+        roomName: roomId ? roomName : undefined
       };
 
       // Se siamo in una stanza, invia anche alla stanza
