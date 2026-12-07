@@ -55,6 +55,12 @@ interface FeedActions {
 
 export type FeedStore = FeedState & FeedActions;
 
+/**
+ * Numero massimo di gesti conservati nel feed.
+ * Il feed è finito per progetto: nessuno scroll infinito.
+ */
+export const FEED_MAX_ITEMS = 50;
+
 const initialState: FeedState = {
   items: [],
   reactions: [],
@@ -67,7 +73,7 @@ export const useFeedStore = create<FeedStore>()(
     ...initialState,
     addItem: (item) =>
       set((state) => ({
-        items: [item, ...state.items].slice(0, 50)
+        items: [item, ...state.items].slice(0, FEED_MAX_ITEMS)
       })),
     removeItem: (id) =>
       set((state) => ({

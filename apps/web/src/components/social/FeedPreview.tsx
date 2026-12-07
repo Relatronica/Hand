@@ -310,6 +310,23 @@ export function FeedPreview() {
         )}
       </Stack>
 
+      {mergedFeed.length > 0 && (
+        <Box sx={{ mt: 2.5, py: 3, textAlign: "center" }}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            Sei in pari.
+          </Typography>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ display: "block", mt: 0.5, mx: "auto", maxWidth: 420 }}
+          >
+            L&apos;edizione di oggi finisce qui — {mergedFeed.length}{" "}
+            {mergedFeed.length === 1 ? "gesto" : "gesti"}. Nessuno scroll infinito: quando non c&apos;è
+            nulla di nuovo, la pagina te lo dice.
+          </Typography>
+        </Box>
+      )}
+
       {reactionDrawerPostId && (
         <ReactionDrawer
           postId={reactionDrawerPostId}

@@ -114,13 +114,19 @@ export function SideNav({ active, onNavigate, onCompose }: SideNavProps) {
         sx={{ display: "flex", flexDirection: "column", gap: 2.5, position: { md: "sticky" }, top: 20 }}
       >
         <Box>
-          <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", mb: 0.75 }}>
-            <Logo size={36} />
-            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em" }}>
-              Lineografo
-            </Typography>
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
+          <ButtonBase
+            onClick={() => onNavigate("home")}
+            aria-label="Torna alla home"
+            sx={{ borderRadius: 2, justifyContent: "flex-start", textAlign: "left" }}
+          >
+            <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+              <Logo size={36} />
+              <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em" }}>
+                Lineografo
+              </Typography>
+            </Stack>
+          </ButtonBase>
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.75 }}>
             Ogni segno è di una mano.
           </Typography>
         </Box>

@@ -37,7 +37,7 @@ export function AppShell({ header }: AppShellProps) {
   };
 
   return (
-    <Box sx={{ maxWidth: 1180, mx: "auto", px: { xs: 2, md: 3 }, py: 2, pb: 6 }}>
+    <Box sx={{ maxWidth: 1360, mx: "auto", px: { xs: 2, md: 3 }, py: 2, pb: 6 }}>
       {header}
 
       <Box
