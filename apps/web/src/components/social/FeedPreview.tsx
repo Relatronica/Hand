@@ -12,6 +12,34 @@ import { getUserProfile } from "@/lib/user/profile";
 import { serializeStrokes } from "@/lib/stroke/serializer";
 import { getClientId } from "@/lib/user/id";
 
+type FeedPost = {
+  id: string;
+  author: string;
+  avatar: string;
+  avatarEmoji?: string;
+  ownerId?: string;
+  sessionDuration: string;
+  strokesCount: number;
+  strokes: any[];
+  snippet: string;
+  verified: boolean;
+  hasPreview: boolean;
+};
+
+const staticFeed: FeedPost[] = feedPreview.map((post) => ({
+  id: post.id,
+  author: post.author,
+  avatar: post.avatar,
+  avatarEmoji: undefined,
+  ownerId: undefined,
+  sessionDuration: post.sessionDuration,
+  strokesCount: post.strokes,
+  strokes: [],
+  snippet: post.snippet,
+  verified: post.verified,
+  hasPreview: false
+}));
+
 export function FeedPreview() {
   const dynamicItems = useFeedStore((state) => state.items);
   const reactions = useFeedStore((state) => state.reactions);
@@ -64,7 +92,7 @@ export function FeedPreview() {
     ? filteredItems.map(toPreview)
     : filteredItems.length
       ? filteredItems.map(toPreview)
-      : feedPreview;
+      : staticFeed;
 
   const conversations = useFeedStore((state) => state.conversations);
   const selectedConversation = selectedConversationId
@@ -299,19 +327,7 @@ function toPreview(item: {
   avatar?: string;
   ownerId?: string;
   payload: SessionPayload;
-}): {
-  id: string;
-  author: string;
-  avatar: string;
-  avatarEmoji?: string;
-  ownerId?: string;
-  sessionDuration: string;
-  strokesCount: number;
-  strokes: any[];
-  snippet: string;
-  verified: boolean;
-  hasPreview: boolean;
-} {
+}): FeedPost {
   return {
     id: item.id,
     author: item.author,
