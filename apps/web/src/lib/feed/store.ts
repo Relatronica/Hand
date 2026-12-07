@@ -12,7 +12,8 @@ interface FeedItem {
   payload: SessionPayload;
   createdAt: number;
   targetConversationId?: string;
-  isReflection?: boolean;
+  /** Id della domanda collettiva a cui il gesto risponde, se è una risposta. */
+  reflectionId?: string;
 }
 
 interface Reaction {

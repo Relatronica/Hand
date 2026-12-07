@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -8,9 +9,13 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { reflectionAnswers, reflectionCurrent } from "@/lib/content";
+import type { StrokePayload } from "@/lib/stroke/types";
 import { StrokePreview } from "../StrokePreview";
+import { StrokeViewerModal } from "../StrokeViewerModal";
 
 export function RiflessioniView({ onCompose }: { onCompose: () => void }) {
+  const [viewerStrokes, setViewerStrokes] = useState<StrokePayload[] | null>(null);
+
   return (
     <Stack spacing={2.5}>
       <Box>
@@ -62,7 +67,12 @@ export function RiflessioniView({ onCompose }: { onCompose: () => void }) {
         >
           {reflectionAnswers.map((answer) => (
             <Card key={answer.id} sx={{ p: 1.5 }}>
-              <StrokePreview strokes={answer.drawing} width="100%" height={140} />
+              <StrokePreview
+                strokes={answer.drawing}
+                width="100%"
+                height={140}
+                onClick={() => setViewerStrokes(answer.drawing)}
+              />
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 1.25, px: 0.5 }}>
                 <Avatar
                   sx={{
@@ -89,6 +99,10 @@ export function RiflessioniView({ onCompose }: { onCompose: () => void }) {
           ))}
         </Box>
       </Box>
+
+      {viewerStrokes && (
+        <StrokeViewerModal strokes={viewerStrokes} onClose={() => setViewerStrokes(null)} />
+      )}
     </Stack>
   );
 }

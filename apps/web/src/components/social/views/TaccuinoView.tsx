@@ -10,6 +10,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import { StrokePreview } from "@/components/social/StrokePreview";
+import { StrokeViewerModal } from "@/components/social/StrokeViewerModal";
+import type { StrokePayload } from "@/lib/stroke/types";
+import { reflectionArchive, reflectionCurrent } from "@/lib/content";
 import { useFeedStore } from "@/lib/feed/store";
 import { getUserProfile, type UserProfile } from "@/lib/user/profile";
 import { getClientId } from "@/lib/user/id";
@@ -22,6 +25,7 @@ export function TaccuinoView({ onCompose }: TaccuinoViewProps) {
   const [profile, setProfile] = useState<UserProfile>({ name: "", avatar: "👤" });
   const [clientId, setClientId] = useState("");
   const items = useFeedStore((state) => state.items);
+  const [viewerStrokes, setViewerStrokes] = useState<StrokePayload[] | null>(null);
 
   useEffect(() => {
     setProfile(getUserProfile());
@@ -29,6 +33,11 @@ export function TaccuinoView({ onCompose }: TaccuinoViewProps) {
   }, []);
 
   const mine = clientId ? items.filter((item) => item.ownerId === clientId) : [];
+
+  // Domanda associata a ogni id, per etichettare le risposte.
+  const questionById = new Map<string, string>();
+  questionById.set(reflectionCurrent.id, reflectionCurrent.question);
+  reflectionArchive.forEach((prompt) => questionById.set(prompt.id, prompt.question));
 
   return (
     <Stack spacing={2.5}>
@@ -67,34 +76,49 @@ export function TaccuinoView({ onCompose }: TaccuinoViewProps) {
         </Card>
       ) : (
         <Stack spacing={1.5}>
-          {mine.map((item) => (
-            <Card key={item.id} sx={{ p: 2 }}>
-              <StrokePreview strokes={item.payload.strokes} width="100%" height={170} />
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{ alignItems: "center", mt: 1, flexWrap: "wrap", rowGap: 0.5 }}
-              >
-                <Typography variant="caption" color="text.secondary">
+          {mine.map((item) => {
+            const question = item.reflectionId ? questionById.get(item.reflectionId) : undefined;
+            return (
+              <Card key={item.id} sx={{ p: 2 }}>
+                {item.reflectionId && (
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{ alignItems: "center", mb: 1, flexWrap: "wrap", rowGap: 0.5 }}
+                  >
+                    <Chip
+                      label="Risposta"
+                      size="small"
+                      sx={{
+                        height: 20,
+                        bgcolor: "rgba(184,92,56,0.12)",
+                        color: "#b85c38",
+                        fontWeight: 600
+                      }}
+                    />
+                    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
+                      {question ?? "Domanda collettiva"}
+                    </Typography>
+                  </Stack>
+                )}
+                <StrokePreview
+                  strokes={item.payload.strokes}
+                  width="100%"
+                  height={170}
+                  onClick={() => setViewerStrokes(item.payload.strokes)}
+                />
+                <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
                   {item.payload.stats.strokesCount} gesti ·{" "}
                   {new Date(item.createdAt).toLocaleString("it-IT")}
                 </Typography>
-                {item.isReflection && (
-                  <Chip
-                    label="Risposta alla domanda"
-                    size="small"
-                    sx={{
-                      height: 20,
-                      bgcolor: "rgba(184,92,56,0.12)",
-                      color: "#b85c38",
-                      fontWeight: 600
-                    }}
-                  />
-                )}
-              </Stack>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </Stack>
+      )}
+
+      {viewerStrokes && (
+        <StrokeViewerModal strokes={viewerStrokes} onClose={() => setViewerStrokes(null)} />
       )}
     </Stack>
   );

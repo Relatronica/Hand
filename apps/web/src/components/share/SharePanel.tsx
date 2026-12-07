@@ -15,6 +15,7 @@ import { buildSessionPayload } from "@/lib/stroke/exporter";
 import { mockSignPayload } from "@/lib/stroke/signature";
 import { sendSession } from "@/lib/api/client";
 import { useFeedStore } from "@/lib/feed/store";
+import { reflectionCurrent } from "@/lib/content";
 import { API_BASE_URL } from "@/lib/api/base";
 import { useRoom } from "@/lib/room/useRoom";
 import { getUserProfile } from "@/lib/user/profile";
@@ -71,7 +72,7 @@ export function SharePanel({ onSent, origin = "feed" }: SharePanelProps) {
         payload: payload as never,
         createdAt: Date.now(),
         targetConversationId: selectedConversationId,
-        isReflection: origin === "reflection"
+        reflectionId: origin === "reflection" ? reflectionCurrent.id : undefined
       };
 
       // Se siamo in una stanza, invia anche alla stanza

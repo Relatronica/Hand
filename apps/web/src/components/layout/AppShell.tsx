@@ -10,7 +10,7 @@ import { CanvasOverlay } from "@/components/social/CanvasOverlay";
 import { ReflectionPrompt } from "@/components/social/ReflectionPrompt";
 import { WeeklyTheme } from "@/components/social/WeeklyTheme";
 import { TrustCard } from "@/components/social/TrustCard";
-import { EsploraView } from "@/components/social/views/EsploraView";
+import { StanzeView } from "@/components/social/views/StanzeView";
 import { TaccuinoView } from "@/components/social/views/TaccuinoView";
 import { RiflessioniView } from "@/components/social/views/RiflessioniView";
 import { ManifestoView } from "@/components/social/views/ManifestoView";
@@ -60,7 +60,7 @@ export function AppShell({ header }: AppShellProps) {
               <FeedPreview />
             </Stack>
           )}
-          {view === "esplora" && <EsploraView />}
+          {view === "stanze" && <StanzeView />}
           {view === "taccuino" && <TaccuinoView onCompose={openCanvas} />}
           {view === "riflessioni" && <RiflessioniView onCompose={openReflection} />}
           {view === "manifesto" && <ManifestoView />}

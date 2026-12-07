@@ -9,7 +9,7 @@ import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
+import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import AddIcon from "@mui/icons-material/Add";
@@ -22,7 +22,7 @@ import { ProfileEditor } from "@/components/user/ProfileEditor";
 
 export type ShellView =
   | "home"
-  | "esplora"
+  | "stanze"
   | "taccuino"
   | "riflessioni"
   | "manifesto"
@@ -31,7 +31,7 @@ export type ShellView =
 
 const navItems: { id: ShellView; label: string; icon: typeof HomeOutlinedIcon }[] = [
   { id: "home", label: "Home", icon: HomeOutlinedIcon },
-  { id: "esplora", label: "Esplora", icon: ExploreOutlinedIcon },
+  { id: "stanze", label: "Stanze", icon: MeetingRoomOutlinedIcon },
   { id: "taccuino", label: "Il mio taccuino", icon: MenuBookOutlinedIcon },
   { id: "riflessioni", label: "Riflessioni", icon: ChatBubbleOutlineOutlinedIcon }
 ];
