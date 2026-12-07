@@ -42,10 +42,10 @@ const staticFeed: FeedPost[] = feedPreview.map((post) => ({
   ownerId: undefined,
   sessionDuration: post.sessionDuration,
   strokesCount: post.strokes,
-  strokes: [],
-  snippet: post.snippet,
+  strokes: post.drawing,
+  snippet: "",
   verified: post.verified,
-  hasPreview: false
+  hasPreview: true
 }));
 
 export function FeedPreview() {

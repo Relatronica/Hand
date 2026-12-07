@@ -1,3 +1,5 @@
+import type { StrokePayload } from "@/lib/stroke/types";
+
 export const heroMantra = [
   "La linea è la prova.",
   "Il valore è nel gesto, non nel risultato.",
@@ -40,6 +42,61 @@ export const challengeCurrent = {
   reward: "Badge Custode · invito jam privata"
 };
 
+const sampleInk = "#1c1917";
+const sampleTerracotta = "#b85c38";
+const sampleTeal = "#2f6f7c";
+const sampleAmber = "#c98a2b";
+
+function sampleStroke(
+  id: string,
+  color: string,
+  width: number,
+  coords: [number, number][]
+): StrokePayload {
+  return {
+    id,
+    tool: "pen",
+    color,
+    width,
+    durationMs: Math.max(1, (coords.length - 1) * 18),
+    points: coords.map(([x, y], index) => [x, y, 0.5, index * 18] as [number, number, number, number])
+  };
+}
+
+function sinePoints(
+  x0: number,
+  x1: number,
+  yBase: number,
+  amplitude: number,
+  cycles: number,
+  steps: number
+): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    pts.push([x0 + (x1 - x0) * t, yBase + Math.sin(t * Math.PI * 2 * cycles) * amplitude]);
+  }
+  return pts;
+}
+
+function spiralPoints(
+  cx: number,
+  cy: number,
+  r0: number,
+  r1: number,
+  turns: number,
+  steps: number
+): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const angle = t * Math.PI * 2 * turns;
+    const r = r0 + (r1 - r0) * t;
+    pts.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
+  }
+  return pts;
+}
+
 export const feedPreview = [
   {
     id: "post-1",
@@ -48,7 +105,20 @@ export const feedPreview = [
     sessionDuration: "62s",
     strokes: 19,
     snippet: "Lettera aperta al tempo",
-    verified: true
+    verified: true,
+    drawing: [
+      sampleStroke("d1-a", sampleInk, 2.4, [
+        [40, 150],
+        [95, 80],
+        [150, 140],
+        [210, 70],
+        [265, 130]
+      ]),
+      sampleStroke("d1-b", sampleTeal, 1.8, [
+        [60, 62],
+        [240, 164]
+      ])
+    ] as StrokePayload[]
   },
   {
     id: "post-2",
@@ -57,7 +127,14 @@ export const feedPreview = [
     sessionDuration: "45s",
     strokes: 12,
     snippet: "Sketch jam notturna",
-    verified: true
+    verified: true,
+    drawing: [
+      sampleStroke("d2-a", sampleTerracotta, 2.8, sinePoints(40, 270, 102, 48, 2, 72)),
+      sampleStroke("d2-b", sampleInk, 1.6, [
+        [40, 168],
+        [270, 164]
+      ])
+    ] as StrokePayload[]
   },
   {
     id: "post-3",
@@ -66,7 +143,11 @@ export const feedPreview = [
     sessionDuration: "33s",
     strokes: 8,
     snippet: "Emoji calligrafica",
-    verified: true
+    verified: true,
+    drawing: [
+      sampleStroke("d3-a", sampleAmber, 2.4, spiralPoints(150, 105, 6, 72, 3, 120)),
+      sampleStroke("d3-b", sampleTeal, 2, spiralPoints(150, 105, 4, 18, 1, 36))
+    ] as StrokePayload[]
   }
 ];
 

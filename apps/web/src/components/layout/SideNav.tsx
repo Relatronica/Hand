@@ -14,12 +14,20 @@ import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import AddIcon from "@mui/icons-material/Add";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
+import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { Logo } from "./Logo";
 import { getUserProfile, type UserProfile } from "@/lib/user/profile";
 import { ProfileEditor } from "@/components/user/ProfileEditor";
-import { PrivacyCenterModal } from "@/components/privacy/PrivacyCenterModal";
 
-export type ShellView = "home" | "esplora" | "taccuino" | "riflessioni";
+export type ShellView =
+  | "home"
+  | "esplora"
+  | "taccuino"
+  | "riflessioni"
+  | "manifesto"
+  | "come-funziona"
+  | "privacy";
 
 const navItems: { id: ShellView; label: string; icon: typeof HomeOutlinedIcon }[] = [
   { id: "home", label: "Home", icon: HomeOutlinedIcon },
@@ -27,6 +35,55 @@ const navItems: { id: ShellView; label: string; icon: typeof HomeOutlinedIcon }[
   { id: "taccuino", label: "Il mio taccuino", icon: MenuBookOutlinedIcon },
   { id: "riflessioni", label: "Riflessioni", icon: ChatBubbleOutlineOutlinedIcon }
 ];
+
+const infoItems: { id: ShellView; label: string; icon: typeof HomeOutlinedIcon }[] = [
+  { id: "manifesto", label: "Manifesto", icon: ArticleOutlinedIcon },
+  { id: "come-funziona", label: "Come funziona", icon: InfoOutlinedIcon },
+  { id: "privacy", label: "Privacy", icon: ShieldOutlinedIcon }
+];
+
+type NavItem = { id: ShellView; label: string; icon: typeof HomeOutlinedIcon };
+
+function NavItemButton({
+  item,
+  isActive,
+  onNavigate
+}: {
+  item: NavItem;
+  isActive: boolean;
+  onNavigate: (view: ShellView) => void;
+}) {
+  const Icon = item.icon;
+  return (
+    <Box
+      component="button"
+      type="button"
+      onClick={() => onNavigate(item.id)}
+      aria-current={isActive ? "page" : undefined}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1.25,
+        px: 1.75,
+        py: 1.1,
+        borderRadius: "12px",
+        textDecoration: "none",
+        color: isActive ? "#ffffff" : "text.primary",
+        bgcolor: isActive ? "#1c1917" : "transparent",
+        fontSize: "0.95rem",
+        fontWeight: isActive ? 600 : 500,
+        cursor: "pointer",
+        border: "none",
+        textAlign: "left",
+        transition: "background .15s ease",
+        "&:hover": { bgcolor: isActive ? "#1c1917" : "rgba(28,25,23,0.06)" }
+      }}
+    >
+      <Icon fontSize="small" />
+      {item.label}
+    </Box>
+  );
+}
 
 type SideNavProps = {
   active: ShellView;
@@ -37,7 +94,6 @@ type SideNavProps = {
 export function SideNav({ active, onNavigate, onCompose }: SideNavProps) {
   const [profile, setProfile] = useState<UserProfile>({ name: "", avatar: "👤" });
   const [showEditor, setShowEditor] = useState(false);
-  const [showPrivacy, setShowPrivacy] = useState(false);
 
   useEffect(() => {
     const loadProfile = () => setProfile(getUserProfile());
@@ -70,40 +126,14 @@ export function SideNav({ active, onNavigate, onCompose }: SideNavProps) {
         </Box>
 
         <Stack spacing={0.5}>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = active === item.id;
-            return (
-              <Box
-                key={item.id}
-                component="button"
-                type="button"
-                onClick={() => onNavigate(item.id)}
-                aria-current={isActive ? "page" : undefined}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.25,
-                  px: 1.75,
-                  py: 1.1,
-                  borderRadius: "12px",
-                  textDecoration: "none",
-                  color: isActive ? "#ffffff" : "text.primary",
-                  bgcolor: isActive ? "#1c1917" : "transparent",
-                  fontSize: "0.95rem",
-                  fontWeight: isActive ? 600 : 500,
-                  cursor: "pointer",
-                  border: "none",
-                  textAlign: "left",
-                  transition: "background .15s ease",
-                  "&:hover": { bgcolor: isActive ? "#1c1917" : "rgba(28,25,23,0.06)" }
-                }}
-              >
-                <Icon fontSize="small" />
-                {item.label}
-              </Box>
-            );
-          })}
+          {navItems.map((item) => (
+            <NavItemButton
+              key={item.id}
+              item={item}
+              isActive={active === item.id}
+              onNavigate={onNavigate}
+            />
+          ))}
         </Stack>
 
         <Button
@@ -119,51 +149,48 @@ export function SideNav({ active, onNavigate, onCompose }: SideNavProps) {
 
         <Divider sx={{ mt: 0.5 }} />
 
-        <Stack spacing={1}>
-          <Button
-            onClick={() => setShowPrivacy(true)}
-            variant="text"
-            color="inherit"
-            size="small"
-            startIcon={<ShieldOutlinedIcon fontSize="small" />}
-            sx={{ justifyContent: "flex-start", px: 1.5, color: "text.secondary" }}
-          >
-            Privacy
-          </Button>
-
-          <ButtonBase
-            onClick={() => setShowEditor(true)}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 1.25,
-              px: 1.5,
-              py: 0.9,
-              borderRadius: 2,
-              border: "1px solid",
-              borderColor: "divider",
-              bgcolor: "action.hover",
-              textAlign: "left",
-              transition: "background .2s"
-            }}
-          >
-            <Avatar sx={{ width: 34, height: 34, fontSize: "1.3rem", bgcolor: "transparent" }}>
-              {profile.avatar || "👤"}
-            </Avatar>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="caption" sx={{ display: "block", lineHeight: 1.2, fontWeight: 600 }}>
-                {profile.name || "Anonimo"}
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
-                Modifica profilo
-              </Typography>
-            </Box>
-          </ButtonBase>
+        <Stack spacing={0.5}>
+          {infoItems.map((item) => (
+            <NavItemButton
+              key={item.id}
+              item={item}
+              isActive={active === item.id}
+              onNavigate={onNavigate}
+            />
+          ))}
         </Stack>
+
+        <ButtonBase
+          onClick={() => setShowEditor(true)}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1.25,
+            px: 1.5,
+            py: 0.9,
+            borderRadius: 2,
+            border: "1px solid",
+            borderColor: "divider",
+            bgcolor: "action.hover",
+            textAlign: "left",
+            transition: "background .2s"
+          }}
+        >
+          <Avatar sx={{ width: 34, height: 34, fontSize: "1.3rem", bgcolor: "transparent" }}>
+            {profile.avatar || "👤"}
+          </Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="caption" sx={{ display: "block", lineHeight: 1.2, fontWeight: 600 }}>
+              {profile.name || "Anonimo"}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
+              Modifica profilo
+            </Typography>
+          </Box>
+        </ButtonBase>
       </Box>
 
       {showEditor && <ProfileEditor onClose={() => setShowEditor(false)} onSave={handleProfileSave} />}
-      {showPrivacy && <PrivacyCenterModal onClose={() => setShowPrivacy(false)} />}
     </>
   );
 }

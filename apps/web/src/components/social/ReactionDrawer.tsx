@@ -1,12 +1,14 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Paper from "@mui/material/Paper";
+import Dialog from "@mui/material/Dialog";
+import IconButton from "@mui/material/IconButton";
+import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Slider from "@mui/material/Slider";
+import CloseIcon from "@mui/icons-material/Close";
 import { useStrokeStore, selectStrokes } from "@/lib/stroke/store";
 import type { StrokePath, StrokePoint } from "@/lib/stroke/types";
 
@@ -39,31 +41,41 @@ export function ReactionDrawer({ onClose, onSend }: ReactionDrawerProps) {
     };
   }, [resetSession]);
 
+  const draw = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    // setTransform (non scale) per evitare trasformazioni cumulative a ogni render
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redrawCanvas(ctx, [...strokes, ...(activeStroke ? [activeStroke] : [])]);
+  }, [strokes, activeStroke]);
+
+  useEffect(() => {
+    draw();
+  }, [draw]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.scale(dpr, dpr);
-    redrawCanvas(ctx, [...strokes, ...(activeStroke ? [activeStroke] : [])]);
-  }, [strokes, activeStroke]);
+    const observer = new ResizeObserver(() => draw());
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [draw]);
 
   const handlePointer = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
     const point: StrokePoint = {
-      x: ((event.clientX - rect.left) / rect.width) * (canvas.width / dpr),
-      y: ((event.clientY - rect.top) / rect.height) * (canvas.height / dpr),
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
       pressure: event.pressure || 0.5,
       t: performance.now()
     };
@@ -88,79 +100,32 @@ export function ReactionDrawer({ onClose, onSend }: ReactionDrawerProps) {
     onClose();
   };
 
-  const handleReset = () => {
-    resetSession();
-  };
-
   return (
-    <Box
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      sx={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 1300,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        p: 3,
-        bgcolor: "rgba(0,0,0,0.85)",
-        backdropFilter: "blur(8px)"
-      }}
+    <Dialog
+      fullScreen
+      open
+      onClose={onClose}
+      slotProps={{ paper: { sx: { borderRadius: 0, backgroundImage: "none", bgcolor: CANVAS_BG } } }}
     >
-      <Paper sx={{ width: "100%", maxWidth: 500, p: 3 }}>
-        <Box sx={{ mb: 2 }}>
-          <Typography variant="h6" gutterBottom>
-            Disegna una reazione
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Rispondi con un gesto, non con un like.
-          </Typography>
-        </Box>
-
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 2, flexWrap: "wrap" }}>
-          {palette.map((swatch) => (
-            <Box
-              key={swatch}
-              component="button"
-              type="button"
-              onClick={() => setColor(swatch)}
-              aria-label={`Colore ${swatch}`}
-              sx={{
-                width: 28,
-                height: 28,
-                borderRadius: "50%",
-                cursor: "pointer",
-                bgcolor: swatch,
-                border: "2px solid",
-                borderColor: color === swatch ? "text.primary" : "divider"
-              }}
-            />
-          ))}
-          <Box sx={{ flex: 1, minWidth: 100, ml: 1 }}>
-            <Slider
-              size="small"
-              min={1}
-              max={6}
-              step={0.2}
-              value={width}
-              onChange={(_, value) => setWidth(value as number)}
-              aria-label="Spessore tratto"
-            />
+      <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+        <Stack
+          direction="row"
+          sx={{ alignItems: "center", justifyContent: "space-between", px: 2, py: 1.5 }}
+        >
+          <Box>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
+              Disegna una reazione
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              Rispondi con un gesto, non con un like.
+            </Typography>
           </Box>
+          <IconButton onClick={onClose} aria-label="Chiudi">
+            <CloseIcon />
+          </IconButton>
         </Stack>
 
-        <Box
-          sx={{
-            borderRadius: 2,
-            border: "1px solid",
-            borderColor: "divider",
-            overflow: "hidden",
-            bgcolor: CANVAS_BG,
-            mb: 2
-          }}
-        >
+        <Box sx={{ position: "relative", flex: 1, minHeight: 0 }}>
           <Box
             component="canvas"
             ref={canvasRef}
@@ -168,29 +133,80 @@ export function ReactionDrawer({ onClose, onSend }: ReactionDrawerProps) {
             onPointerMove={handlePointer}
             onPointerUp={handlePointer}
             onPointerCancel={handlePointer}
-            sx={{ width: "100%", height: 200, display: "block", cursor: "crosshair" }}
+            sx={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              display: "block",
+              touchAction: "none",
+              cursor: "crosshair"
+            }}
           />
         </Box>
 
-        <Stack direction="row" spacing={1}>
-          <Button fullWidth variant="text" color="inherit" onClick={onClose}>
-            Annulla
-          </Button>
-          <Button variant="text" color="inherit" onClick={handleReset}>
-            Reset
-          </Button>
-          <Button
-            fullWidth
-            variant="contained"
-            color="inherit"
-            onClick={handleSend}
-            disabled={!strokes.length}
-          >
-            Invia reazione
-          </Button>
-        </Stack>
-      </Paper>
-    </Box>
+        <Box
+          sx={{
+            px: 2,
+            pt: 1.5,
+            pb: 2,
+            borderTop: "1px solid",
+            borderColor: "divider",
+            bgcolor: "background.paper"
+          }}
+        >
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1.5, flexWrap: "wrap" }}>
+            {palette.map((swatch) => (
+              <Box
+                key={swatch}
+                component="button"
+                type="button"
+                onClick={() => setColor(swatch)}
+                aria-label={`Colore ${swatch}`}
+                sx={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                  bgcolor: swatch,
+                  border: "2px solid",
+                  borderColor: color === swatch ? "text.primary" : "divider"
+                }}
+              />
+            ))}
+            <Box sx={{ flex: 1, minWidth: 100, ml: 1 }}>
+              <Slider
+                size="small"
+                min={1}
+                max={6}
+                step={0.2}
+                value={width}
+                onChange={(_, value) => setWidth(value as number)}
+                aria-label="Spessore tratto"
+              />
+            </Box>
+          </Stack>
+
+          <Stack direction="row" spacing={1}>
+            <Button variant="text" color="inherit" onClick={onClose}>
+              Annulla
+            </Button>
+            <Button variant="text" color="inherit" onClick={resetSession}>
+              Reset
+            </Button>
+            <Box sx={{ flex: 1 }} />
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSend}
+              disabled={!strokes.length}
+            >
+              Invia reazione
+            </Button>
+          </Stack>
+        </Box>
+      </Box>
+    </Dialog>
   );
 }
 

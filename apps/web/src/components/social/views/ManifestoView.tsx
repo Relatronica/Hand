@@ -1,17 +1,10 @@
-import type { Metadata } from "next";
+"use client";
+
 import Box from "@mui/material/Box";
-import Container from "@mui/material/Container";
+import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Chip from "@mui/material/Chip";
-import { SiteHeader, SiteFooter } from "@/components/layout/SiteHeader";
-
-export const metadata: Metadata = {
-  title: "Regole · Lineografo",
-  description:
-    "Le regole operative di Lineografo: cosa rende un segno umano e verificabile. Non principi da condividere, condizioni da controllare."
-};
 
 const rules = [
   {
@@ -44,43 +37,41 @@ const rules = [
   }
 ];
 
-export default function RegolePage() {
+export function ManifestoView() {
   return (
-    <>
-      <SiteHeader />
-      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
-        <Chip label="Le regole" color="primary" variant="outlined" />
-        <Typography variant="h3" sx={{ mt: 2, mb: 2 }}>
+    <Stack spacing={2.5}>
+      <Box>
+        <Chip label="Le regole" color="primary" variant="outlined" size="small" />
+        <Typography variant="h4" sx={{ mt: 1.5, mb: 1 }}>
           Le regole, non i principi
         </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 720 }}>
+        <Typography variant="body1" color="text.secondary">
           Lineografo non chiede di aderire a una causa. Definisce solo le condizioni perché un segno
           possa dirsi umano: regole operative, controllabili su ogni contenuto, non buone intenzioni.
         </Typography>
+      </Box>
 
-        <Stack spacing={2} sx={{ mt: 4 }}>
-          {rules.map((rule, index) => (
-            <Paper
-              key={rule.title}
-              variant="outlined"
-              sx={{ p: 3, display: "flex", gap: 2, alignItems: "flex-start" }}
-            >
-              <Typography variant="h6" color="primary" sx={{ minWidth: 40, lineHeight: 1.4 }}>
-                {String(index + 1).padStart(2, "0")}
+      <Stack spacing={2}>
+        {rules.map((rule, index) => (
+          <Paper
+            key={rule.title}
+            variant="outlined"
+            sx={{ p: 3, display: "flex", gap: 2, alignItems: "flex-start", borderRadius: "14px" }}
+          >
+            <Typography variant="h6" color="primary" sx={{ minWidth: 40, lineHeight: 1.4 }}>
+              {String(index + 1).padStart(2, "0")}
+            </Typography>
+            <Box>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                {rule.title}
               </Typography>
-              <Box>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                  {rule.title}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                  {rule.body}
-                </Typography>
-              </Box>
-            </Paper>
-          ))}
-        </Stack>
-      </Container>
-      <SiteFooter />
-    </>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                {rule.body}
+              </Typography>
+            </Box>
+          </Paper>
+        ))}
+      </Stack>
+    </Stack>
   );
 }

@@ -1,10 +1,11 @@
-import Link from "next/link";
+"use client";
+
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
-export function TrustCard() {
+export function TrustCard({ onOpenManifesto }: { onOpenManifesto: () => void }) {
   return (
     <Box
       sx={{
@@ -30,8 +31,7 @@ export function TrustCard() {
         certificano che dietro c&apos;è una mano, non una macchina.
       </Typography>
       <Button
-        component={Link}
-        href="/manifesto"
+        onClick={onOpenManifesto}
         size="small"
         color="primary"
         endIcon={<ArrowForwardIcon fontSize="small" />}

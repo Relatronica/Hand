@@ -13,6 +13,9 @@ import { TrustCard } from "@/components/social/TrustCard";
 import { EsploraView } from "@/components/social/views/EsploraView";
 import { TaccuinoView } from "@/components/social/views/TaccuinoView";
 import { RiflessioniView } from "@/components/social/views/RiflessioniView";
+import { ManifestoView } from "@/components/social/views/ManifestoView";
+import { ComeFunzionaView } from "@/components/social/views/ComeFunzionaView";
+import { PrivacyView } from "@/components/social/views/PrivacyView";
 
 type AppShellProps = {
   header?: ReactNode;
@@ -49,12 +52,15 @@ export function AppShell({ header }: AppShellProps) {
           {view === "esplora" && <EsploraView />}
           {view === "taccuino" && <TaccuinoView onCompose={openCanvas} />}
           {view === "riflessioni" && <RiflessioniView />}
+          {view === "manifesto" && <ManifestoView />}
+          {view === "come-funziona" && <ComeFunzionaView onCompose={openCanvas} />}
+          {view === "privacy" && <PrivacyView />}
         </Box>
 
         <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", gap: 2.5 }}>
           <ReflectionPrompt onCompose={openCanvas} />
           <WeeklyTheme />
-          <TrustCard />
+          <TrustCard onOpenManifesto={() => setView("manifesto")} />
         </Box>
       </Box>
 
