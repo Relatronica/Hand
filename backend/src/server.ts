@@ -1,10 +1,10 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
-import { loadEnv } from "./lib/env";
-import { healthRoute } from "./routes/health";
-import { strokesRoute } from "./routes/strokes";
-import { roomsRoute } from "./routes/rooms";
+import { loadEnv } from "./lib/env.js";
+import { healthRoute } from "./routes/health.js";
+import { strokesRoute } from "./routes/strokes.js";
+import { roomsRoute } from "./routes/rooms.js";
 
 const env = loadEnv();
 

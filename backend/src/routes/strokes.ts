@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { sessionPayloadSchema } from "../lib/schemas";
+import { sessionPayloadSchema } from "../lib/schemas.js";
 
 const commitBodySchema = z.object({
   payload: sessionPayloadSchema,

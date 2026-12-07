@@ -177,7 +177,7 @@ export async function roomsRoute(app: FastifyInstance) {
       return reply.status(404).send({ error: "room_not_found" });
     }
     
-    const item = request.body;
+    const item = request.body as Record<string, unknown>;
     room.feedItems.push({
       ...item,
       id: (item as { id?: string }).id || crypto.randomUUID(),
@@ -212,7 +212,7 @@ export async function roomsRoute(app: FastifyInstance) {
       return reply.status(404).send({ error: "room_not_found" });
     }
     
-    const reaction = request.body;
+    const reaction = request.body as Record<string, unknown>;
     room.reactions.push({
       ...reaction,
       id: (reaction as { id?: string }).id || crypto.randomUUID(),
