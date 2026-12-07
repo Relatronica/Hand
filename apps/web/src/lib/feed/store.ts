@@ -12,6 +12,7 @@ interface FeedItem {
   payload: SessionPayload;
   createdAt: number;
   targetConversationId?: string;
+  isReflection?: boolean;
 }
 
 interface Reaction {

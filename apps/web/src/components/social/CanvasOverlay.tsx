@@ -11,9 +11,10 @@ import { StudioBox } from "@/components/canvas/StudioBox";
 type CanvasOverlayProps = {
   open: boolean;
   onClose: () => void;
+  origin?: "feed" | "reflection";
 };
 
-export function CanvasOverlay({ open, onClose }: CanvasOverlayProps) {
+export function CanvasOverlay({ open, onClose, origin = "feed" }: CanvasOverlayProps) {
   return (
     <Dialog
       fullScreen
@@ -39,7 +40,7 @@ export function CanvasOverlay({ open, onClose }: CanvasOverlayProps) {
               Atelier live
             </Typography>
             <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
-              Disegna e invia nel feed
+              {origin === "reflection" ? "Rispondi alla domanda collettiva" : "Disegna e invia nel feed"}
             </Typography>
           </Box>
           <IconButton onClick={onClose} aria-label="Chiudi la tela">
@@ -48,7 +49,7 @@ export function CanvasOverlay({ open, onClose }: CanvasOverlayProps) {
         </Stack>
 
         <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
-          <StudioBox onSent={onClose} />
+          <StudioBox onSent={onClose} origin={origin} />
         </Box>
       </Box>
     </Dialog>

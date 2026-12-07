@@ -104,7 +104,6 @@ export const feedPreview = [
     avatar: "MR",
     sessionDuration: "62s",
     strokes: 19,
-    snippet: "Lettera aperta al tempo",
     verified: true,
     drawing: [
       sampleStroke("d1-a", sampleInk, 2.4, [
@@ -126,7 +125,6 @@ export const feedPreview = [
     avatar: "KZ",
     sessionDuration: "45s",
     strokes: 12,
-    snippet: "Sketch jam notturna",
     verified: true,
     drawing: [
       sampleStroke("d2-a", sampleTerracotta, 2.8, sinePoints(40, 270, 102, 48, 2, 72)),
@@ -142,11 +140,169 @@ export const feedPreview = [
     avatar: "SF",
     sessionDuration: "33s",
     strokes: 8,
-    snippet: "Emoji calligrafica",
     verified: true,
     drawing: [
       sampleStroke("d3-a", sampleAmber, 2.4, spiralPoints(150, 105, 6, 72, 3, 120)),
       sampleStroke("d3-b", sampleTeal, 2, spiralPoints(150, 105, 4, 18, 1, 36))
+    ] as StrokePayload[]
+  }
+];
+
+export const reflectionCurrent = {
+  question: "Quando è stata l'ultima volta che hai fatto una cosa lenta, apposta?",
+  subtitle:
+    "Rispondi con un disegno, non con un commento. Le risposte si leggono insieme, una accanto all'altra.",
+  timeLeft: "3 giorni rimasti"
+};
+
+export const reflectionAnswers = [
+  {
+    id: "refl-1",
+    author: "Marta R.",
+    avatar: "MR",
+    time: "2h fa",
+    drawing: [
+      sampleStroke("refl-1-a", sampleAmber, 2.4, spiralPoints(150, 105, 6, 72, 3, 120))
+    ] as StrokePayload[]
+  },
+  {
+    id: "refl-2",
+    author: "Kazuo",
+    avatar: "KZ",
+    time: "5h fa",
+    drawing: [
+      sampleStroke("refl-2-a", sampleTerracotta, 2.8, sinePoints(40, 270, 102, 48, 2, 72))
+    ] as StrokePayload[]
+  },
+  {
+    id: "refl-3",
+    author: "Sofi",
+    avatar: "SF",
+    time: "ieri",
+    drawing: [
+      sampleStroke("refl-3-a", sampleInk, 2.2, [
+        [40, 150],
+        [90, 80],
+        [140, 150],
+        [190, 80],
+        [240, 150]
+      ]),
+      sampleStroke("refl-3-b", sampleTeal, 1.6, [
+        [55, 60],
+        [235, 160]
+      ])
+    ] as StrokePayload[]
+  },
+  {
+    id: "refl-4",
+    author: "Lena",
+    avatar: "LN",
+    time: "ieri",
+    drawing: [
+      sampleStroke("refl-4-a", sampleTeal, 2.2, spiralPoints(150, 105, 60, 62, 1, 48))
+    ] as StrokePayload[]
+  },
+  {
+    id: "refl-5",
+    author: "Ali",
+    avatar: "AL",
+    time: "2 giorni fa",
+    drawing: [
+      sampleStroke("refl-5-a", sampleInk, 1.8, sinePoints(40, 270, 80, 30, 1, 60)),
+      sampleStroke("refl-5-b", sampleAmber, 2, sinePoints(40, 270, 140, 30, 1, 60))
+    ] as StrokePayload[]
+  },
+  {
+    id: "refl-6",
+    author: "Nadia",
+    avatar: "ND",
+    time: "3 giorni fa",
+    drawing: [
+      sampleStroke("refl-6-a", sampleTerracotta, 2.6, sinePoints(40, 270, 105, 55, 3, 90))
+    ] as StrokePayload[]
+  }
+];
+
+export const exploreGestures = [
+  {
+    id: "gesto-1",
+    author: "Elena",
+    avatar: "EL",
+    meta: "128 ammirati",
+    drawing: [
+      sampleStroke("gesto-1-a", sampleInk, 2.4, [
+        [40, 160],
+        [90, 90],
+        [130, 140],
+        [180, 70],
+        [230, 150],
+        [270, 120]
+      ])
+    ] as StrokePayload[]
+  },
+  {
+    id: "gesto-2",
+    author: "Marco",
+    avatar: "MR",
+    meta: "3 stanze",
+    drawing: [
+      sampleStroke("gesto-2-a", sampleTerracotta, 2, sinePoints(40, 270, 70, 22, 3, 72)),
+      sampleStroke("gesto-2-b", sampleInk, 1.8, sinePoints(40, 270, 105, 22, 3, 72)),
+      sampleStroke("gesto-2-c", sampleTeal, 2, sinePoints(40, 270, 140, 22, 3, 72))
+    ] as StrokePayload[]
+  },
+  {
+    id: "gesto-3",
+    author: "Yuki",
+    avatar: "YK",
+    meta: "94 ammirati",
+    drawing: [
+      sampleStroke("gesto-3-a", sampleTeal, 2.2, spiralPoints(150, 105, 70, 72, 1, 60))
+    ] as StrokePayload[]
+  },
+  {
+    id: "gesto-4",
+    author: "Idris",
+    avatar: "ID",
+    meta: "gioco di assi",
+    drawing: [
+      sampleStroke("gesto-4-a", sampleInk, 1.8, [
+        [40, 105],
+        [260, 105]
+      ]),
+      sampleStroke("gesto-4-b", sampleAmber, 1.8, [
+        [150, 40],
+        [150, 170]
+      ]),
+      sampleStroke("gesto-4-c", sampleTeal, 1.8, [
+        [70, 50],
+        [230, 160]
+      ])
+    ] as StrokePayload[]
+  },
+  {
+    id: "gesto-5",
+    author: "Chiara",
+    avatar: "CH",
+    meta: "45 ammirati",
+    drawing: [
+      sampleStroke("gesto-5-a", sampleInk, 2.2, [
+        [40, 150],
+        [90, 80],
+        [140, 150],
+        [190, 80],
+        [240, 150]
+      ])
+    ] as StrokePayload[]
+  },
+  {
+    id: "gesto-6",
+    author: "Tomas",
+    avatar: "TM",
+    meta: "nuovo",
+    drawing: [
+      sampleStroke("gesto-6-a", sampleAmber, 2.4, spiralPoints(150, 105, 8, 55, 2, 80)),
+      sampleStroke("gesto-6-b", sampleTerracotta, 2, spiralPoints(150, 105, 10, 25, 1, 40))
     ] as StrokePayload[]
   }
 ];

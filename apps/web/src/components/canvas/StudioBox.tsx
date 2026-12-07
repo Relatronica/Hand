@@ -30,9 +30,10 @@ const palette = ["#1c1917", "#c98a2b", "#b85c38", "#2f6f7c", "#5a8c5a"];
 
 type StudioBoxProps = {
   onSent?: () => void;
+  origin?: "feed" | "reflection";
 };
 
-export function StudioBox({ onSent }: StudioBoxProps) {
+export function StudioBox({ onSent, origin = "feed" }: StudioBoxProps) {
   const tool = useStrokeStore((state) => state.tool);
   const color = useStrokeStore((state) => state.color);
   const width = useStrokeStore((state) => state.width);
@@ -81,7 +82,7 @@ export function StudioBox({ onSent }: StudioBoxProps) {
               <RestartAltIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <SharePanel onSent={onSent} />
+          <SharePanel onSent={onSent} origin={origin} />
         </Box>
 
         <Paper

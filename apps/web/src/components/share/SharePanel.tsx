@@ -28,9 +28,10 @@ type ShareState =
 
 type SharePanelProps = {
   onSent?: () => void;
+  origin?: "feed" | "reflection";
 };
 
-export function SharePanel({ onSent }: SharePanelProps) {
+export function SharePanel({ onSent, origin = "feed" }: SharePanelProps) {
   const strokes = useStrokeStore(selectStrokes);
   const { sessionStartedAt } = useStrokeStore(selectSessionMeta);
   const resetSession = useStrokeStore((state) => state.resetSession);
@@ -69,7 +70,8 @@ export function SharePanel({ onSent }: SharePanelProps) {
         ownerId: clientId,
         payload: payload as never,
         createdAt: Date.now(),
-        targetConversationId: selectedConversationId
+        targetConversationId: selectedConversationId,
+        isReflection: origin === "reflection"
       };
 
       // Se siamo in una stanza, invia anche alla stanza
@@ -112,9 +114,11 @@ export function SharePanel({ onSent }: SharePanelProps) {
         ? { text: "Disegna per abilitare", color: "text.secondary" as const }
         : roomId
           ? { text: "→ Stanza privata", color: "text.secondary" as const }
-          : selectedConversationId
-            ? { text: "→ Conversazione selezionata", color: "text.secondary" as const }
-            : null;
+          : origin === "reflection"
+            ? { text: "→ Risposta alla domanda collettiva", color: "text.secondary" as const }
+            : selectedConversationId
+              ? { text: "→ Conversazione selezionata", color: "text.secondary" as const }
+              : null;
 
   return (
     <Stack sx={{ alignItems: "flex-end" }}>

@@ -5,6 +5,7 @@ import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
+import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
@@ -69,10 +70,28 @@ export function TaccuinoView({ onCompose }: TaccuinoViewProps) {
           {mine.map((item) => (
             <Card key={item.id} sx={{ p: 2 }}>
               <StrokePreview strokes={item.payload.strokes} width="100%" height={170} />
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
-                {item.payload.stats.strokesCount} gesti ·{" "}
-                {new Date(item.createdAt).toLocaleString("it-IT")}
-              </Typography>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: "center", mt: 1, flexWrap: "wrap", rowGap: 0.5 }}
+              >
+                <Typography variant="caption" color="text.secondary">
+                  {item.payload.stats.strokesCount} gesti ·{" "}
+                  {new Date(item.createdAt).toLocaleString("it-IT")}
+                </Typography>
+                {item.isReflection && (
+                  <Chip
+                    label="Risposta alla domanda"
+                    size="small"
+                    sx={{
+                      height: 20,
+                      bgcolor: "rgba(184,92,56,0.12)",
+                      color: "#b85c38",
+                      fontWeight: 600
+                    }}
+                  />
+                )}
+              </Stack>
             </Card>
           ))}
         </Stack>

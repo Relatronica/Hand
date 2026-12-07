@@ -24,8 +24,17 @@ type AppShellProps = {
 export function AppShell({ header }: AppShellProps) {
   const [view, setView] = useState<ShellView>("home");
   const [canvasOpen, setCanvasOpen] = useState(false);
+  const [canvasOrigin, setCanvasOrigin] = useState<"feed" | "reflection">("feed");
 
-  const openCanvas = () => setCanvasOpen(true);
+  const openCanvas = () => {
+    setCanvasOrigin("feed");
+    setCanvasOpen(true);
+  };
+
+  const openReflection = () => {
+    setCanvasOrigin("reflection");
+    setCanvasOpen(true);
+  };
 
   return (
     <Box sx={{ maxWidth: 1180, mx: "auto", px: { xs: 2, md: 3 }, py: 2, pb: 6 }}>
@@ -45,26 +54,37 @@ export function AppShell({ header }: AppShellProps) {
         <Box sx={{ minWidth: 0 }}>
           {view === "home" && (
             <Stack spacing={2.5}>
-              <ComposeBox onCompose={openCanvas} />
+              <Box sx={{ position: "sticky", top: 16, zIndex: 2 }}>
+                <ComposeBox onCompose={openCanvas} />
+              </Box>
               <FeedPreview />
             </Stack>
           )}
           {view === "esplora" && <EsploraView />}
           {view === "taccuino" && <TaccuinoView onCompose={openCanvas} />}
-          {view === "riflessioni" && <RiflessioniView />}
+          {view === "riflessioni" && <RiflessioniView onCompose={openReflection} />}
           {view === "manifesto" && <ManifestoView />}
           {view === "come-funziona" && <ComeFunzionaView onCompose={openCanvas} />}
           {view === "privacy" && <PrivacyView />}
         </Box>
 
-        <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", gap: 2.5 }}>
-          <ReflectionPrompt onCompose={openCanvas} />
+        <Box
+          sx={{
+            display: { xs: "none", md: "flex" },
+            flexDirection: "column",
+            gap: 2.5,
+            position: { md: "sticky" },
+            top: 20,
+            alignSelf: "start"
+          }}
+        >
+          <ReflectionPrompt onCompose={openReflection} />
           <WeeklyTheme />
           <TrustCard onOpenManifesto={() => setView("manifesto")} />
         </Box>
       </Box>
 
-      <CanvasOverlay open={canvasOpen} onClose={() => setCanvasOpen(false)} />
+      <CanvasOverlay open={canvasOpen} onClose={() => setCanvasOpen(false)} origin={canvasOrigin} />
     </Box>
   );
 }
