@@ -10,6 +10,7 @@ import { buildSessionPayload } from "@/lib/stroke/exporter";
 import { mockSignPayload } from "@/lib/stroke/signature";
 import { sendSession } from "@/lib/api/client";
 import { useFeedStore } from "@/lib/feed/store";
+import { API_BASE_URL } from "@/lib/api/base";
 import { chatConversations } from "@/lib/content";
 import { useRoom } from "@/lib/room/useRoom";
 import { getUserProfile } from "@/lib/user/profile";
@@ -66,7 +67,7 @@ export function SharePanel() {
       // Se siamo in una stanza, invia anche alla stanza
       if (roomId) {
         try {
-          await fetch(`http://localhost:3333/api/rooms/${roomId}/feed`, {
+          await fetch(`${API_BASE_URL}/api/rooms/${roomId}/feed`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json"

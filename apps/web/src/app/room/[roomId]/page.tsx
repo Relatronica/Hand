@@ -9,6 +9,7 @@ import { NavBar } from "@/components/layout/NavBar";
 import { RoomSidebar } from "@/components/rooms/RoomSidebar";
 import { useRoomsStore } from "@/lib/rooms/store";
 import { getRoomSessionId, saveRoomSessionId, clearRoomSessionId } from "@/lib/rooms/session";
+import { API_BASE_URL } from "@/lib/api/base";
 
 export default function RoomPage() {
   const params = useParams();
@@ -37,7 +38,7 @@ export default function RoomPage() {
     // Verifica che la stanza esista
     const checkRoom = async () => {
       try {
-        const res = await fetch(`http://localhost:3333/api/rooms/${currentRoomId}`);
+        const res = await fetch(`${API_BASE_URL}/api/rooms/${currentRoomId}`);
         if (res.ok && mounted) {
           const data = await res.json();
           setRoomExists(true);
@@ -58,7 +59,7 @@ export default function RoomPage() {
         // Controlla se c'è già un sessionId salvato per questa stanza
         const existingSessionId = getRoomSessionId(currentRoomId);
         
-        const res = await fetch(`http://localhost:3333/api/rooms/${currentRoomId}/join`, {
+        const res = await fetch(`${API_BASE_URL}/api/rooms/${currentRoomId}/join`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -80,7 +81,7 @@ export default function RoomPage() {
       const currentSessionId = sessionIdRef.current || getRoomSessionId(currentRoomId);
       if (!currentRoomId || !currentSessionId) return;
       try {
-        await fetch(`http://localhost:3333/api/rooms/${currentRoomId}/leave`, {
+        await fetch(`${API_BASE_URL}/api/rooms/${currentRoomId}/leave`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -197,7 +198,7 @@ export default function RoomPage() {
                 const currentSessionId = sessionIdRef.current || getRoomSessionId(roomId);
                 if (currentSessionId) {
                   try {
-                    await fetch(`http://localhost:3333/api/rooms/${roomId}/leave`, {
+                    await fetch(`${API_BASE_URL}/api/rooms/${roomId}/leave`, {
                       method: "POST",
                       headers: {
                         "Content-Type": "application/json"

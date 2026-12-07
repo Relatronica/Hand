@@ -6,6 +6,7 @@ import { useRoomsStore } from "@/lib/rooms/store";
 import { CreateRoomModal } from "./CreateRoomModal";
 import { StrokePreview } from "../social/StrokePreview";
 import type { StrokePayload } from "@/lib/stroke/types";
+import { API_BASE_URL } from "@/lib/api/base";
 
 export function RoomSidebar() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function RoomSidebar() {
   useEffect(() => {
     const loadRooms = async () => {
       try {
-        const res = await fetch("http://localhost:3333/api/rooms");
+        const res = await fetch(`${API_BASE_URL}/api/rooms`);
         if (res.ok) {
           const data = await res.json();
           setRooms(data.rooms || []);
@@ -36,7 +37,7 @@ export function RoomSidebar() {
 
   const handleCreateRoom = async (roomData: { name: string; color: string; icon: unknown }) => {
     try {
-      const res = await fetch("http://localhost:3333/api/rooms/create", {
+      const res = await fetch(`${API_BASE_URL}/api/rooms/create`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

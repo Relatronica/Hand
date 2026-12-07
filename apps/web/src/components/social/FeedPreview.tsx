@@ -10,6 +10,7 @@ import { StrokeViewerModal } from "./StrokeViewerModal";
 import { useRoom } from "@/lib/room/useRoom";
 import { getUserProfile } from "@/lib/user/profile";
 import { serializeStrokes } from "@/lib/stroke/serializer";
+import { API_BASE_URL } from "@/lib/api/base";
 import { getClientId } from "@/lib/user/id";
 
 type FeedPost = {
@@ -59,7 +60,7 @@ export function FeedPreview() {
 
     const syncRoomFeed = async () => {
       try {
-        const res = await fetch(`http://localhost:3333/api/rooms/${roomId}/feed`);
+        const res = await fetch(`${API_BASE_URL}/api/rooms/${roomId}/feed`);
         if (res.ok) {
           const data = await res.json();
           const roomItems = (data.items || []) as typeof dynamicItems;
@@ -104,7 +105,7 @@ export function FeedPreview() {
     removeFeedItem(postId);
     if (roomId) {
       try {
-        await fetch(`http://localhost:3333/api/rooms/${roomId}/feed/${postId}`, {
+        await fetch(`${API_BASE_URL}/api/rooms/${roomId}/feed/${postId}`, {
           method: "DELETE"
         });
       } catch (error) {
@@ -130,7 +131,7 @@ export function FeedPreview() {
     // Se siamo in una stanza, invia anche alla stanza
     if (roomId) {
       try {
-        await fetch(`http://localhost:3333/api/rooms/${roomId}/reactions`, {
+        await fetch(`${API_BASE_URL}/api/rooms/${roomId}/reactions`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json"

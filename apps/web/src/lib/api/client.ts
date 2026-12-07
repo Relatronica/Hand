@@ -1,9 +1,11 @@
+import { API_BASE_URL } from "./base";
+
 export async function sendSession(payload: {
   payload: unknown;
   digest: string;
   signature: string;
 }) {
-  const res = await fetch("http://localhost:3333/api/strokes/commit", {
+  const res = await fetch(`${API_BASE_URL}/api/strokes/commit`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
