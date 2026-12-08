@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -9,6 +8,8 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { reflectionAnswers, reflectionCurrent } from "@/lib/content";
+import { initialsFromName } from "@/lib/user/avatars";
+import { UserAvatar } from "@/components/user/UserAvatar";
 import type { StrokePayload } from "@/lib/stroke/types";
 import { StrokePreview } from "../StrokePreview";
 import { StrokeViewerModal } from "../StrokeViewerModal";
@@ -74,18 +75,7 @@ export function RiflessioniView({ onCompose }: { onCompose: () => void }) {
                 onClick={() => setViewerStrokes(answer.drawing)}
               />
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 1.25, px: 0.5 }}>
-                <Avatar
-                  sx={{
-                    width: 28,
-                    height: 28,
-                    fontSize: "0.75rem",
-                    fontWeight: 600,
-                    bgcolor: "action.selected",
-                    color: "text.primary"
-                  }}
-                >
-                  {answer.avatar}
-                </Avatar>
+                <UserAvatar avatar={answer.avatar} fallback={initialsFromName(answer.author)} size={28} />
                 <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Typography variant="caption" sx={{ display: "block", fontWeight: 600, lineHeight: 1.2 }}>
                     {answer.author}

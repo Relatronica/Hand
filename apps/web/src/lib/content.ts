@@ -294,7 +294,7 @@ export const feedPreview = [
   {
     id: "post-1",
     author: "Marta R.",
-    avatar: "MR",
+    avatar: "luna",
     sessionDuration: "71s",
     strokes: 10,
     verified: true,
@@ -413,7 +413,7 @@ export const feedPreview = [
   {
     id: "post-2",
     author: "Kazuo",
-    avatar: "KZ",
+    avatar: "occhio",
     sessionDuration: "94s",
     strokes: 18,
     verified: true,
@@ -579,7 +579,7 @@ export const feedPreview = [
   {
     id: "post-3",
     author: "Sofi",
-    avatar: "SF",
+    avatar: "fiore",
     sessionDuration: "83s",
     strokes: 15,
     verified: true,
@@ -666,7 +666,7 @@ export const reflectionAnswers = [
   {
     id: "refl-1",
     author: "Marta R.",
-    avatar: "MR",
+    avatar: "luna",
     time: "2h fa",
     // Botanica: un fiore con stelo, foglie e petali a raggiera.
     drawing: [
@@ -691,7 +691,7 @@ export const reflectionAnswers = [
   {
     id: "refl-2",
     author: "Kazuo",
-    avatar: "KZ",
+    avatar: "occhio",
     time: "5h fa",
     // Paesaggio: colline, sole e un albero in primo piano.
     drawing: [
@@ -740,7 +740,7 @@ export const reflectionAnswers = [
   {
     id: "refl-3",
     author: "Sofi",
-    avatar: "SF",
+    avatar: "fiore",
     time: "ieri",
     // Natura morta: una tazza fumante sul piattino.
     drawing: [
@@ -789,7 +789,7 @@ export const reflectionAnswers = [
   {
     id: "refl-4",
     author: "Lena",
-    avatar: "LN",
+    avatar: "volto",
     time: "ieri",
     // Ritratto: volto di fronte con capelli lunghi.
     drawing: [
@@ -902,7 +902,7 @@ export const reflectionAnswers = [
   {
     id: "refl-5",
     author: "Ali",
-    avatar: "AL",
+    avatar: "spirale",
     time: "2 giorni fa",
     // Scena urbana: skyline con finestre illuminate e luna.
     drawing: [
@@ -925,7 +925,7 @@ export const reflectionAnswers = [
   {
     id: "refl-6",
     author: "Nadia",
-    avatar: "ND",
+    avatar: "onda",
     time: "3 giorni fa",
     // Astratto/organico: onde fluide sovrapposte.
     drawing: [

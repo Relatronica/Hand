@@ -40,9 +40,9 @@ type FeedPost = {
 const staticFeed: FeedPost[] = feedPreview.map((post) => ({
   id: post.id,
   author: post.author,
-  avatar: undefined,
+  avatar: post.avatar,
   avatarStrokes: undefined,
-  initials: post.avatar,
+  initials: initialsFromName(post.author),
   ownerId: undefined,
   sessionDuration: post.sessionDuration,
   strokesCount: post.strokes,
