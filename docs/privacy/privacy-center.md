@@ -1,33 +1,51 @@
-## Privacy Center – Specifiche
+# Privacy center
 
-### Obiettivi
-- Consentire agli utenti di esercitare i diritti GDPR senza uscire dall’app.
-- Aumentare la trasparenza su come vengono trattati stroke, metadata e watermark.
-- Fornire controlli granulari su consenso biometrico e preferenze di notifica legale.
+The privacy center is a view inside the app (`PrivacyView`, powered by
+`PrivacyCenterDashboard`). It is the place where a person reviews and controls the
+data handled by the prototype.
 
-### Flussi Principali
-1. **Dashboard dati**  
-   - Mostra conteggio sessioni, post pubblicati, badge attivi.  
-   - Link per scaricare un pacchetto ZIP con stroke JSON, raster, metadata aggiuntivi.
-2. **Gestione consensi**  
-   - Toggle per consenso biometrico (art. 9) e per eventuali usi secondari (es. dataset ML).  
-   - Stato della revoca con timestamp e reminder di effetti sul feed.
-3. **Richieste diritti**  
-   - Call to action verso l’indirizzo dedicato relatronica@gmail.com con indicazioni su cosa includere.  
-   - Template email precompilato (subject, testo guida) e reminder SLA 30gg.  
-   - Backoffice manuale per loggare le richieste ricevute e aggiornare il registro DPIA.
-4. **Log sicurezza**  
-   - Lista ultimi accessi da dispositivi fidati (basato su WebAuthn).  
-   - Pulsante per invalidare sessioni e rigenerare chiavi del canvas.
+## What it shows
 
-### Requisiti Tecnici
-- Disponibile nella sezione profilo (`/app/profile/privacy`), protetta da reautenticazione WebAuthn.
-- API dedicate per export (`/api/privacy/export`) con rate limit e audit logging.
-- Storage temporaneo cifrato per i pacchetti export (TTL 48h).
-- Integrazione con job di retention per mostrare prossime cancellazioni programmate.
+Four summary cards:
 
-### UX Considerazioni
-- Copia in linguaggio manifesto ma con riferimenti legali chiari.
-- Offrire microcopy che spiega le conseguenze del toggle consenso (es. perdita replay pubblici).
-- Inclusione di link rapidi a informativa privacy, DPIA summary e registro vendor.
+- number of local sessions (strokes saved on the device),
+- biometric consent status and the date it was granted,
+- research-data consent status and the date it was granted,
+- the GDPR contact address.
 
+## Consent management
+
+Two toggles, persisted in `localStorage` under `hand_privacy_preferences`:
+
+| Toggle | Purpose |
+| --- | --- |
+| Biometric processing | Required to sign content with stroke, pressure and watermark data |
+| Pseudonymised research use | Optional; contributes to improving the authenticity checks |
+
+Each toggle stores `granted`, `grantedAt` and `revokedAt`. Revoking is instant and
+recorded with a timestamp. Biometric consent is required during onboarding; without
+it the app does not proceed.
+
+## Data export
+
+"Download JSON export" produces a file built entirely on the device. The bundle
+contains:
+
+- the profile (name, avatar),
+- the consent preferences with timestamps,
+- a snapshot of the local strokes (count and up to 50 samples),
+- metadata: user agent and timezone.
+
+Nothing is uploaded; the download stays on the device.
+
+## GDPR requests
+
+Requests for access, deletion, portability or restriction are sent to
+**relatronica@gmail.com**, with a reply within 30 days. The view explains what to
+include (identifying email or profile screenshot, request type, useful details) and
+offers a pre-filled email button.
+
+## Implementation notes
+
+- All preferences live in `localStorage`; there is no server-side account yet.
+- The export is a local example bundle, not a certified data-subject export process.

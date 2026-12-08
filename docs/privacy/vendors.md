@@ -1,17 +1,33 @@
-## Vendor & Transfer Registry
+# Vendor and transfer registry
 
-| Servizio | Ruolo | Dati trattati | Location | Garanzie richieste | Note |
-| --- | --- | --- | --- | --- | --- |
-| Object Storage (es. S3 compatibile) | Responsabile (art.28) | Raster, stroke JSON, watermark | UE preferita / fallback extra-SEE | SCC + cifratura server-side | Limitare accesso tramite bucket policy e MFA |
-| PostgreSQL Managed | Responsabile | Profili utente, session metadata, badge | UE | SCC + audit SOC2/ISO | Abilitare TDE + backup cifrati |
-| Redis / Queue | Responsabile | Token sessione, job moderazione | UE | DPA + controllo accessi | Nessun dato persistente dopo TTL |
-| ML Service (FastAPI) | Contitolare o responsabile | Feature estratte da stroke, flag rischio AI | UE/extra-SEE | SCC + modello condiviso di sicurezza | Richiede pseudonimizzazione prima del trasferimento |
-| Analytics (privacy-first) | Responsabile | Eventi aggregati onboarding/privacy center | UE | DPA + IP anonymization | Solo eventi necessari per misurare consensi |
-| Incident Management (es. PagerDuty) | Responsabile | Log di allerta (pseudonimi) | Extra-SEE | SCC + limitazione dati | Non inviare stroke/raw metadata |
+The current prototype processes almost everything on the client. The registry below
+lists what is actually used today and what would need to be assessed before any
+production deployment.
 
-### Azioni operative
-- Nominare referenti interni per ogni vendor e archiviarne i DPA firmati.
-- Riesaminare annualmente le certificazioni (ISO 27001, SOC2) e le clausole SCC.
-- Documentare nel registro trattamenti i flussi transfrontalieri e le basi giuridiche.
-- Collegare questo registro alla check-list di onboarding fornitori nel workflow di procurement.
+## In use now
 
+| Service | Role | Data handled | Location | Notes |
+| --- | --- | --- | --- | --- |
+| Vercel | Hosting (web) | Static assets, request logs | Provider-managed | Deploys `apps/web` |
+| Render | Hosting (backend) | Room data in memory, server logs | Provider-managed | Deploys `backend` on the free plan |
+
+No database, object storage, analytics or ML processor is in use.
+
+## To be assessed before production
+
+If the product moves beyond the prototype, these categories will need due diligence,
+DPAs (Art. 28) and, where relevant, Standard Contractual Clauses:
+
+- object storage for strokes and previews,
+- a managed database for accounts, sessions and rooms,
+- a queue for moderation jobs,
+- an authenticity/ML service, if a real classifier is introduced,
+- privacy-first analytics, if any measurements are added.
+
+## Operational steps
+
+- Name an internal owner for each processor and archive the signed agreements.
+- Review certifications (for example ISO 27001, SOC 2) on a yearly basis.
+- Record cross-border flows and legal bases in the processing register.
+- Keep this registry aligned with the [DPIA](dpia.md) and the
+  [privacy center](privacy-center.md).

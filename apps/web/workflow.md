@@ -1,66 +1,85 @@
-## Frontend Workflow – Hand
+# Drawing and publishing workflow
 
-### 1. Onboarding → Studio
-- Splash manifesto ➜ CTA “entra nello studio”.
-- Check dispositivi supportati (pointer events, pen, touch); fallback a modalità “viewer” se non scrivi.
-- Se non autenticato: magic link/email code inline, niente page reload.
-- Al primo accesso scarichiamo preset strumenti (palette, brush) e creiamo `StrokeSessionDraft`.
+This document describes the actual lifecycle of a drawing in the Lineografo web app,
+from first run to published content and replay.
 
-### 2. Sessione di Creazione
-**Canvas Module (`components/canvas`)**
-- Wrapper WebGL (Paper.js) con livelli: background, stroke attivo, overlay guide.
-- Stato globale in `zustand`: `tool`, `color`, `pressure`, `strokes[]`.
-- Ogni stroke è registrato via pointer events → `lib/stroke/recorder.ts`.
+## 1. First run — onboarding and consent
 
-**Recorder Pipeline**
-1. `pointerdown` → apre nuovo `StrokeSegment` con `startTimestamp`.
-2. `pointermove` → push `(x, y, pressure, tilt, velocity, t)` in un `Float32Array`.
-3. `pointerup` → chiude il segmento, calcola bounding box, durata.
-4. Digest in background Web Worker → genera preview raster + hash incremental.
+On mount, `OnboardingProvider` checks whether a profile exists and whether biometric
+consent was granted. If either is missing, it shows `OnboardingModal`, which collects:
 
-**Safety Gates**
-- Session timer minimo (es. ≥10s) prima di poter pubblicare.
-- Validazione che i dati raw superino soglie di variabilità (per scoraggiare immagini statiche importate via clipboard).
+- a display name and an avatar,
+- explicit consent for biometric processing of stroke data.
 
-### 3. Pre-pubblicazione
-- Mostriamo replay veloce; l’utente può tagliare gli ultimi stroke.
-- Generiamo metadati:
-  - `sessionId`, `userId`, `deviceId`
-  - `strokeHash` (SHA-256 dei buffer), `rasterHash`
-  - `stats`: durata, velocità media, pause, pressione media
-- Banner di conferma con reminder policy “solo umano”.
+Both are stored in `localStorage` (`hand_user_profile`, `hand_privacy_preferences`).
+The app is usable only after this step, so that no content is created without consent.
 
-### 4. Upload sicuro
-- Payload inviato a `/api/strokes/commit` con:
-  ```json
-  {
-    "session": { ... },
-    "strokes": "base64 Float32Array",
-    "raster": "webp",
-    "signature": "WebAuthn assertion"
-  }
-  ```
-- In parallelo, salviamo bozza offline (IndexedDB) in caso di failure rete.
+## 2. Recording a gesture
 
-### 5. Feed & Replay
-- Click su post → viewer che riproduce `StrokeSegment` via requestAnimationFrame usando i dati salvati.
-- Badge “sessione verificata” se i metadati passano validazione server/ML.
-- Possibilità di lasciare note scritte a mano su un layer separato (fase futura).
+A drawing starts from the canvas overlay (`CanvasOverlay`), opened from any view:
 
-### Component Breakdown
-- `app/(studio)/page.tsx`: orchestration, carica Canvas + pannelli strumenti.
-- `components/canvas/Toolbox.tsx`: selezione strumenti, palette, metriche live.
-- `components/canvas/SessionStats.tsx`: mostra durata, varietà gesto.
-- `components/feed/PostCard.tsx`: anteprima raster + indicatori autenticità.
-- `lib/stroke/recorder.ts`: registra dati raw.
-- `lib/stroke/exporter.ts`: comprime + firma.
-- `lib/api/client.ts`: wrapper `fetch` con retry+queue offline.
+- the sidebar "Nuovo disegno" button,
+- the compose card on the home feed,
+- the reflection view,
+- the notebook and the "Come funziona" view.
 
-### Dev Milestones
-1. Setup Next.js + Zustand + Paper.js, creare `StrokeSessionDraft`.
-2. Implementare recorder + replay locale (nessuna API).
-3. Aggiungere salvataggio IndexedDB + sincronizzazione simulata.
-4. Integrare autenticazione e upload firmato.
-5. Hardening: metriche di variabilità, guard rails UI, viewer feed.
+Inside `CanvasStage`:
 
+1. `pointerdown` starts a new `StrokePath` and captures the pointer.
+2. `pointermove` appends points as `{ x, y, pressure, t }` in CSS pixels relative to
+   the canvas bounding box.
+3. `pointerup` closes the stroke and stores its `durationMs`.
 
+Strokes are held in the Zustand `stroke` store. The canvas uses `touchAction: none`
+and `setPointerCapture` so the page does not scroll while drawing on touch devices.
+Complexity is capped by `STROKE_LIMITS` (300 strokes, 30,000 points); a HUD warns as
+the limit approaches. The current draft is mirrored to `localStorage`
+(`hand-strokes-local`).
+
+## 3. Building and signing the payload
+
+`SharePanel` turns the session into a `SessionPayload` via `buildSessionPayload`:
+
+- `sessionId`, `userId`, `deviceId`, `startedAt`, `endedAt`,
+- `stats` (total duration, stroke count, average pressure, average speed),
+- `strokes`, each serialized as `[x, y, pressure, t]` with rounded values and at
+  least two points.
+
+`mockSignPayload` then computes a SHA-256 digest of the JSON payload with the Web
+Crypto API and derives a demo signature from it. This is a placeholder for a real
+WebAuthn attestation.
+
+## 4. Publishing
+
+`SharePanel` posts `{ payload, digest, signature }` to `POST /api/strokes/commit`.
+On success it:
+
+- adds a feed item to the local `feed` store, carrying author, owner id, creation
+  time, and optional `reflectionId` / `roomId` / `roomName`,
+- if the user is inside a room, also posts the item to
+  `POST /api/rooms/:roomId/feed`,
+- resets the drawing session and shows a short "Inviato!" confirmation before the
+  overlay closes and the new item appears in the feed.
+
+If the request fails, the error is shown and the drawing is kept.
+
+## 5. Viewing and replay
+
+Published gestures appear in the feed, in the personal notebook (`TaccuinoView`, only
+items owned by the current client id) and, when they answer a reflection, in the
+reflection view. Each preview is clickable and opens `StrokeViewerModal`, which
+replays the strokes in order using each stroke's `durationMs` — so the replay timing
+follows the real gesture rather than the point count.
+
+## 6. Rooms
+
+A room is created from the "Stanze" view with a name, a color and a hand-drawn icon
+(`RoomIconDrawer`). Opening `/room/[roomId]`:
+
+- checks that the room exists (polling every 3 seconds for the participant count),
+- joins the room (`POST /api/rooms/:roomId/join`), reusing a stored session id when
+  present,
+- renders the shell with a room header and the room's feed,
+- leaves the room when the component unmounts.
+
+Rooms live in backend memory and are discarded when empty for long enough.

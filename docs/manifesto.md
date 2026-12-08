@@ -1,23 +1,34 @@
-## Manifesto – Hand
+# Manifesto
 
-1. **Solo gesti reali**  
-   Ogni contenuto nasce da un gesto umano registrato nell’app. Niente upload, niente asset prefabbricati.
+Lineografo does not ask you to agree with a cause. It defines the conditions under
+which a mark can be called human: operational rules, checkable on every piece of
+content, not good intentions.
 
-2. **Imperfezione come firma**  
-   Vibrazioni, inciampi, errori: sono il segno distintivo. Non li correggiamo automaticamente.
+1. **Real gestures only**
+   Every piece of content is born from a gesture recorded in the canvas. No upload,
+   no imported files.
 
-3. **Trasparenza del processo**  
-   Ogni opera mostra durata, ritmo e dinamica del gesto. Possiamo rigiocare il tratto, non solo vedere il risultato.
+2. **The error stays visible**
+   Jitter and missteps are not corrected automatically. They are part of the mark,
+   not defects to hide.
 
-4. **Custodia condivisa**  
-   La community difende l’autenticità: flag, revisioni e badge reputazione sono parte del gioco.
+3. **The process is open**
+   Duration, rhythm and dynamics of the stroke travel with the content and stay
+   readable by anyone.
 
-5. **Tecnologia a supporto, non sostituta**  
-   Algoritmi e ML servono soltanto per garantire che dietro ogni post ci sia una mano vera.
+4. **Verifiable, not declared**
+   Every session is signed and checkable. We do not ask you to trust us: you can
+   verify.
 
-6. **Proprietà chiara**  
-   L’autore mantiene i diritti sulle opere e decide cosa può essere scaricato o remixato.
+5. **Technology serves the gesture**
+   Algorithms only confirm that a hand was there. They never produce the content.
 
-7. **Lentezza intenzionale**  
-   L’interfaccia incoraggia sessioni più lunghe e consapevoli. Non si posta in serie, si racconta.
+6. **Rights stay with the author**
+   The author keeps ownership of the work and decides what can be downloaded or
+   reused.
 
+7. **Time matters**
+   The interface rewards deliberate sessions, not mass production. Doing well takes
+   time.
+
+The same rules are shown inside the app in the Manifesto view.

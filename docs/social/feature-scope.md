@@ -1,27 +1,56 @@
-## Sociale Digitale – Scope Iniziale
+# Social feature scope
 
-### Obiettivi
-1. **Profili viventi**: identità con badge reputazione, timeline delle sessioni firmate, strumenti preferiti.
-2. **Feed rituale**: flusso curato che privilegia gesture autentiche. Ogni post mostra badge “sessione verificata”, durata, replay veloce.
-3. **Interazioni a mano**: reazioni e commenti sono mini canvas firmati (micro-note). Nessun testo digitato.
-4. **Challenge e jam**: prompt tematici con sessioni collegate. Gli utenti possono contribuire a un “muro” condiviso.
-5. **Moderazione condivisa**: ruoli Custodi e segnalazioni, con reputazione basata su validazioni e contributi.
+What the social layer of Lineografo does today, and what is still missing.
 
-### MVP Sociale
-- Profili base con avatar, bio, contatore sessioni, feed personale.
-- Feed principale (cronologico) con filtraggio per challenge/tag.
-- Reazioni disegnate (sticker) + commenti a mano.
-- Modulo challenge settimanale: prompt + board con entry collegate.
-- Notifiche digest (resoconto giornaliero) per follow, reaction, inviti jam.
+## Identity
 
-### Milestone
-1. **Sprint A** – Profili + feed pubblico + viewer post.
-2. **Sprint B** – Reazioni/Commenti a mano + challenge engine.
-3. **Sprint C** – Notifiche e ruoli custodi, reputazione.
+There is no authentication yet. Identity is a combination of two client-side values:
 
-### Considerazioni tecniche
-- Estendere schema `StrokeSession` con metadata social (visibility, challengeId, tags).
-- Endpoint feed (`GET /api/feed?filter=...`), profili (`GET /api/profile/:id`).
-- Storage reazioni: mini sessioni con stesso schema ma flag `reaction`.
-- Notifiche: coda (Redis/BullMQ) + digest scheduler.
+- a profile (name and avatar) stored in `localStorage` under `hand_user_profile`,
+- an anonymous client id generated once and stored under `hand_client_id`.
 
+The client id is what links a published gesture to its author in the personal
+notebook. There are no accounts, sessions or password recovery.
+
+## Home feed
+
+- Chronological, newest first.
+- Each card shows the author, a full-width gesture preview and the reactions.
+- Hand-drawn reactions are stored locally and attached to a post.
+- The feed is finite: it keeps at most `FEED_MAX_ITEMS` (50) entries and shows an
+  explicit "you're all caught up" marker. There is no infinite scroll.
+- There are no vanity metrics (no likes count, no views, no trending).
+
+## Personal notebook — "Il mio taccuino"
+
+- Lists the gestures published by the current client, newest first.
+- Each entry can be tapped to replay the drawing.
+- Entries carry a badge when they were born in a room ("Stanza") or answer a
+  collective question ("Risposta", with the question text resolved by
+  `reflectionId`).
+
+## Reflections — "Riflessioni"
+
+- A collective notebook built around one open weekly question.
+- Answers are drawings, not comments.
+- Answers are shown together, side by side, each one replayable.
+- An archive of past questions is available.
+
+## Rooms — "Stanze"
+
+- A room has a name, a color and a hand-drawn icon.
+- A room has its own feed and its own reaction list, held by the backend.
+- Rooms are shared by link (`/room/[roomId]`) and show the live participant count.
+- Rooms are ephemeral: they live in backend memory and are removed once empty.
+
+## Not built yet
+
+These are described in earlier planning documents but are not part of the current
+product:
+
+- typed comments and direct messages,
+- a challenge/jam engine with rewards and boards,
+- notifications and digests,
+- moderation roles ("Custodi") and reporting,
+- reputation badges and handshake validations,
+- real authentication and an ML authenticity service.
