@@ -2,7 +2,7 @@
 
 "La linea è la prova." — The line is the proof.
 
-Lineografo (formerly "Hand") is a social space where every mark is drawn by a human
+Lineografo is a social space where every mark is drawn by a human
 hand, inside the app itself. There is no upload path: a piece of content exists only
 as the recorded gesture that produced it. The point is not to celebrate finished
 pictures, but to keep visible the time, the rhythm and the imperfection behind each
