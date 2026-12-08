@@ -149,4 +149,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Released under the MIT License. See [LICENSE](LICENSE).
+Released under the GNU Affero General Public License v3.0 (AGPL-3.0). See
+[LICENSE](LICENSE).
+
+The AGPL is a strong copyleft license: anyone who runs a modified version of
+Lineografo as a network service must offer the corresponding source code to its users.

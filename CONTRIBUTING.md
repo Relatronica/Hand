@@ -49,5 +49,5 @@ use the contact address described in [docs/privacy/privacy-center.md](docs/priva
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the MIT License
-(see [LICENSE](LICENSE)).
+By contributing, you agree that your contributions are licensed under the GNU Affero
+General Public License v3.0 (see [LICENSE](LICENSE)).
