@@ -20,7 +20,7 @@ const verifiable = [
   "Si disegna solo dentro il canvas: non esiste un percorso di upload.",
   "I dati del gesto vengono validati prima che il contenuto sia pubblicato.",
   "La firma lega il contenuto a utente, dispositivo e tempo.",
-  "Chiunque può rigiocare il tratto e vedere come è stato prodotto."
+  "Chiunque può riprodurre il tratto e vedere come è stato prodotto."
 ];
 
 function BulletList({ items }: { items: string[] }) {
@@ -70,7 +70,7 @@ export function ComeFunzionaView({ onCompose }: { onCompose: () => void }) {
               Cosa viene registrato
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Ogni sessione porta con sé le prove del gesto, usate per validare e rigiocare il tratto.
+              Ogni sessione porta con sé le prove del gesto, usate per validare e riprodurre il tratto.
             </Typography>
             <BulletList items={recorded} />
           </CardContent>
