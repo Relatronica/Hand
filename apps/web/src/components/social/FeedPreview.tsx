@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -14,7 +13,9 @@ import type { SessionPayload, StrokePath, StrokePayload } from "@/lib/stroke/typ
 import { StrokePreview } from "./StrokePreview";
 import { ReactionDrawer } from "./ReactionDrawer";
 import { StrokeViewerModal } from "./StrokeViewerModal";
+import { UserAvatar } from "@/components/user/UserAvatar";
 import { useRoom } from "@/lib/room/useRoom";
+import { initialsFromName } from "@/lib/user/avatars";
 import { getUserProfile } from "@/lib/user/profile";
 import { serializeStrokes } from "@/lib/stroke/serializer";
 import { API_BASE_URL } from "@/lib/api/base";
@@ -23,8 +24,10 @@ import { getClientId } from "@/lib/user/id";
 type FeedPost = {
   id: string;
   author: string;
-  avatar: string;
-  avatarEmoji?: string;
+  avatar?: string;
+  avatarStrokes?: StrokePayload[];
+  /** Iniziali mostrate come fallback quando non c'è un avatar disegnato. */
+  initials: string;
   ownerId?: string;
   sessionDuration: string;
   strokesCount: number;
@@ -37,8 +40,9 @@ type FeedPost = {
 const staticFeed: FeedPost[] = feedPreview.map((post) => ({
   id: post.id,
   author: post.author,
-  avatar: post.avatar,
-  avatarEmoji: undefined,
+  avatar: undefined,
+  avatarStrokes: undefined,
+  initials: post.avatar,
   ownerId: undefined,
   sessionDuration: post.sessionDuration,
   strokesCount: post.strokes,
@@ -139,6 +143,7 @@ export function FeedPreview({ roomName }: { roomName?: string }) {
       postId,
       author: profile.name || "Anonimo",
       avatar: profile.avatar,
+      avatarStrokes: profile.avatarStrokes,
       strokes: serializedStrokes,
       createdAt: Date.now()
     };
@@ -204,19 +209,12 @@ export function FeedPreview({ roomName }: { roomName?: string }) {
             return (
               <Card key={post.id} sx={{ p: 2, overflow: "hidden" }}>
                 <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", mb: 1.5 }}>
-                  <Avatar
-                    sx={{
-                      width: 38,
-                      height: 38,
-                      flexShrink: 0,
-                      border: "1px solid",
-                      borderColor: "divider",
-                      fontSize: post.avatarEmoji ? "1.3rem" : "0.85rem",
-                      fontWeight: 600
-                    }}
-                  >
-                    {post.avatarEmoji || post.avatar}
-                  </Avatar>
+                  <UserAvatar
+                    avatar={post.avatar}
+                    avatarStrokes={post.avatarStrokes}
+                    fallback={post.initials}
+                    size={38}
+                  />
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
                       {post.author}
@@ -306,8 +304,14 @@ export function FeedPreview({ roomName }: { roomName?: string }) {
                             height={26}
                             onClick={() => setViewerStrokes(reaction.strokes)}
                           />
+                          <UserAvatar
+                            avatar={reaction.avatar}
+                            avatarStrokes={reaction.avatarStrokes}
+                            fallback={initialsFromName(reaction.author)}
+                            size={22}
+                          />
                           <Typography variant="caption" color="text.secondary" noWrap>
-                            {reaction.avatar} {reaction.author}
+                            {reaction.author}
                           </Typography>
                         </Stack>
                       ))}
@@ -367,21 +371,16 @@ function toPreview(item: {
   id: string;
   author: string;
   avatar?: string;
+  avatarStrokes?: StrokePayload[];
   ownerId?: string;
   payload: SessionPayload;
 }): FeedPost {
   return {
     id: item.id,
     author: item.author,
-    avatar: item.avatar
-      ? ""
-      : item.author
-          .split(" ")
-          .map((word) => word[0])
-          .join("")
-          .slice(0, 2)
-          .toUpperCase(),
-    avatarEmoji: item.avatar,
+    avatar: item.avatar,
+    avatarStrokes: item.avatarStrokes,
+    initials: initialsFromName(item.author),
     ownerId: item.ownerId,
     sessionDuration: `${Math.round(
       (item.payload.stats.totalDurationMs || 0) / 1000

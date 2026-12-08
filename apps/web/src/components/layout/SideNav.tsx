@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
@@ -17,7 +16,9 @@ import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { Logo } from "./Logo";
+import { DEFAULT_AVATAR_ID, initialsFromName } from "@/lib/user/avatars";
 import { getUserProfile, type UserProfile } from "@/lib/user/profile";
+import { UserAvatar } from "@/components/user/UserAvatar";
 import { ProfileEditor } from "@/components/user/ProfileEditor";
 
 export type ShellView =
@@ -92,7 +93,7 @@ type SideNavProps = {
 };
 
 export function SideNav({ active, onNavigate, onCompose }: SideNavProps) {
-  const [profile, setProfile] = useState<UserProfile>({ name: "", avatar: "👤" });
+  const [profile, setProfile] = useState<UserProfile>({ name: "", avatar: DEFAULT_AVATAR_ID });
   const [showEditor, setShowEditor] = useState(false);
 
   useEffect(() => {
@@ -182,9 +183,12 @@ export function SideNav({ active, onNavigate, onCompose }: SideNavProps) {
             transition: "background .2s"
           }}
         >
-          <Avatar sx={{ width: 34, height: 34, fontSize: "1.3rem", bgcolor: "transparent" }}>
-            {profile.avatar || "👤"}
-          </Avatar>
+          <UserAvatar
+            avatar={profile.avatar}
+            avatarStrokes={profile.avatarStrokes}
+            fallback={initialsFromName(profile.name)}
+            size={34}
+          />
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="caption" sx={{ display: "block", lineHeight: 1.2, fontWeight: 600 }}>
               {profile.name || "Anonimo"}

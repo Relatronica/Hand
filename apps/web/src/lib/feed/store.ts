@@ -8,6 +8,8 @@ interface FeedItem {
   id: string;
   author: string;
   avatar?: string;
+  /** Tratti disegnati a mano quando l'autore usa un avatar "custom". */
+  avatarStrokes?: StrokePayload[];
   ownerId?: string;
   payload: SessionPayload;
   createdAt: number;
@@ -25,6 +27,8 @@ interface Reaction {
   postId: string;
   author: string;
   avatar?: string;
+  /** Tratti disegnati a mano quando l'autore usa un avatar "custom". */
+  avatarStrokes?: StrokePayload[];
   ownerId?: string;
   strokes: StrokePayload[];
   createdAt: number;

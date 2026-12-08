@@ -3,15 +3,15 @@
 import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import ButtonBase from "@mui/material/ButtonBase";
 import Checkbox from "@mui/material/Checkbox";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { availableAvatars } from "@/lib/user/avatars";
+import { DEFAULT_AVATAR_ID } from "@/lib/user/avatars";
 import { saveUserProfile, type UserProfile } from "@/lib/user/profile";
+import { AvatarPicker, type AvatarSelection } from "@/components/user/AvatarPicker";
 import {
   getConsentPreferences,
   saveConsentPreferences,
@@ -24,7 +24,7 @@ interface OnboardingModalProps {
 
 export function OnboardingModal({ onComplete }: OnboardingModalProps) {
   const [name, setName] = useState("");
-  const [selectedAvatar, setSelectedAvatar] = useState(availableAvatars[0]);
+  const [avatar, setAvatar] = useState<AvatarSelection>({ avatar: DEFAULT_AVATAR_ID });
   const [consents, setConsents] = useState(() => getConsentPreferences());
   const [mlOptIn, setMlOptIn] = useState(consents.mlResearch.granted);
   const [consentError, setConsentError] = useState<string | null>(null);
@@ -39,7 +39,8 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
 
     const profile: UserProfile = {
       name: name.trim(),
-      avatar: selectedAvatar
+      avatar: avatar.avatar,
+      avatarStrokes: avatar.avatarStrokes
     };
 
     saveUserProfile(profile);
@@ -96,28 +97,7 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
             <Typography variant="body2" sx={{ mb: 1.5 }}>
               Avatar
             </Typography>
-            <Box sx={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 0.75 }}>
-              {availableAvatars.map((avatar) => {
-                const selected = selectedAvatar === avatar;
-                return (
-                  <ButtonBase
-                    key={avatar}
-                    onClick={() => setSelectedAvatar(avatar)}
-                    sx={{
-                      aspectRatio: "1",
-                      borderRadius: 2,
-                      fontSize: "1.5rem",
-                      border: "2px solid",
-                      borderColor: selected ? "text.primary" : "divider",
-                      bgcolor: selected ? "action.selected" : "action.hover",
-                      transition: "all .2s"
-                    }}
-                  >
-                    {avatar}
-                  </ButtonBase>
-                );
-              })}
-            </Box>
+            <AvatarPicker value={avatar} onChange={setAvatar} />
           </Box>
 
           <Box

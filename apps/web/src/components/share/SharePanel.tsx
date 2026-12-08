@@ -70,6 +70,7 @@ export function SharePanel({ onSent, origin = "feed", roomName }: SharePanelProp
         id: itemId,
         author: profile.name || "Anonimo",
         avatar: profile.avatar,
+        avatarStrokes: profile.avatarStrokes,
         ownerId: clientId,
         payload: payload as never,
         createdAt: Date.now(),

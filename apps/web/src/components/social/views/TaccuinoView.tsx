@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -11,9 +10,11 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import { StrokePreview } from "@/components/social/StrokePreview";
 import { StrokeViewerModal } from "@/components/social/StrokeViewerModal";
+import { UserAvatar } from "@/components/user/UserAvatar";
 import type { StrokePayload } from "@/lib/stroke/types";
 import { reflectionArchive, reflectionCurrent } from "@/lib/content";
 import { useFeedStore } from "@/lib/feed/store";
+import { DEFAULT_AVATAR_ID, initialsFromName } from "@/lib/user/avatars";
 import { getUserProfile, type UserProfile } from "@/lib/user/profile";
 import { getClientId } from "@/lib/user/id";
 
@@ -22,7 +23,7 @@ type TaccuinoViewProps = {
 };
 
 export function TaccuinoView({ onCompose }: TaccuinoViewProps) {
-  const [profile, setProfile] = useState<UserProfile>({ name: "", avatar: "👤" });
+  const [profile, setProfile] = useState<UserProfile>({ name: "", avatar: DEFAULT_AVATAR_ID });
   const [clientId, setClientId] = useState("");
   const items = useFeedStore((state) => state.items);
   const [viewerStrokes, setViewerStrokes] = useState<StrokePayload[] | null>(null);
@@ -51,7 +52,12 @@ export function TaccuinoView({ onCompose }: TaccuinoViewProps) {
       </Box>
 
       <Card sx={{ p: 2, display: "flex", gap: 1.5, alignItems: "center" }}>
-        <Avatar sx={{ width: 48, height: 48, fontSize: "1.4rem" }}>{profile.avatar || "👤"}</Avatar>
+        <UserAvatar
+          avatar={profile.avatar}
+          avatarStrokes={profile.avatarStrokes}
+          fallback={initialsFromName(profile.name)}
+          size={48}
+        />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
             {profile.name || "Anonimo"}
